@@ -1,6 +1,13 @@
 # Deník cyklů
 Tokeny a časy jsou v `STATS.md`.
 
+## C14 – úlomky při seku (2026-12-09)
+- **Cíl:** po seku nemají létat ploché trojúhelníky: natržené kousky listů se žilkou a prohnutím, ze stonků vláknité třísky a drobná drť (kolo 18).
+- **Šlo:** útržky a třísky v `src/vegetation.js`; 60 FPS, bez chyb, výstup na vrchol funguje.
+- **Nešlo:** na statickém snímku jsou úlomky drobné, pocit v pohybu ověřit nejde.
+- **Zásek:** světlé tenké třísky vypadaly jako jiskry, pomohlo ztmavit a rozšířit.
+- **Dál:** pruhované listy, pravidelné kmeny a bariéry.
+
 ## C13 – les z vrcholu chrámu (2026-12-09)
 - **Cíl:** z vrcholu nemají být vidět holé tyče s trsy nad hlínou: souvislý koberec korun a pásy mlhy podle ref/temple.png (kolo 17).
 - **Šlo:** kulaté koruny, střední patro lesa, pásy páry z výšky; 60 FPS, bez chyb, výstup na chrám funguje.

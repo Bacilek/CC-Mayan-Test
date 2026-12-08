@@ -67,6 +67,24 @@ function leafGeometry(widthAt, segs = 8) {
   return g;
 }
 
+// Utržený kus listu: nepravidelný zubatý obrys, prohnutý podél žilky (textura ze středu listu)
+function scrapGeometry() {
+  const edge = [[0.05, 0.62], [0.3, 0.28], [0.22, 0.12], [0.42, -0.14], [0.2, -0.5], [0.03, -0.36],
+    [-0.24, -0.46], [-0.36, -0.08], [-0.21, 0.04], [-0.3, 0.33]];
+  const pos = [0, 0, 0], uv = [0.5, 0.5], idx = [];
+  edge.forEach(([x, y], i) => {
+    pos.push(x, y, Math.abs(x) * 0.7 - y * y * 0.5);
+    uv.push(0.5 + x, 0.5 + y * 0.5);
+    idx.push(0, 1 + ((i + 1) % edge.length), 1 + i);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
 // Obrys: oblá ramena u řapíku (base < 1) a protažená špička (tip > 1)
 const outline = (max, base, tip) => (t) => max * Math.pow(Math.sin(Math.PI * Math.pow(t, base)), tip) + 0.015 * (1 - t);
 
@@ -137,11 +155,10 @@ export class Vegetation {
     const plain = new THREE.MeshStandardMaterial({ map: tex, normalMap,side: THREE.DoubleSide, roughness: 0.7, emissive: 0x1c2a08, emissiveMap: tex });
     this.fallPools = [0, 1, 2].map((k) => pool(geos[k], plain, 160));
     this.fallPools.push(pool(stemGeo, new THREE.MeshStandardMaterial({ ...bark, color: 0xd8e890 }), 48));
-    const chip = new THREE.BufferGeometry();
-    chip.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.4, 0, 0.6, -0.1, 0.1, -0.1, 0.6, 0], 3));
-    chip.setAttribute('uv', new THREE.Float32BufferAttribute([0.3, 0.3, 0.7, 0.4, 0.5, 0.8], 2));
-    chip.computeVertexNormals();
-    this.chips = pool(chip, plain, 600);
+    this.chips = pool(scrapGeometry(), plain, 600);
+    // třísky ze stonku: protažené vřeteno s roztřepenými konci
+    const splinter = new THREE.OctahedronGeometry(0.5).scale(0.34, 1.3, 0.2);
+    this.splinters = pool(splinter, new THREE.MeshStandardMaterial({ roughness: 0.8, emissive: 0x181a08, flatShading: true }), 200);
   }
 
   // Stojí rostlina v kameni? (s rezervou na délku listů)
@@ -296,15 +313,18 @@ export class Vegetation {
     pool.mesh.instanceColor.needsUpdate = true;
   }
 
-  burst(at, count, color, push) {
+  burst(at, count, color, push, pool = this.chips) {
+    const wood = pool === this.splinters;
     for (let i = 0; i < count; i++) {
-      const s = 0.02 + Math.random() * 0.04;
-      this.spawn(this.chips, {
-        pos: at.clone(),
+      // většina je drobná drť, občas větší útržek
+      const s = 0.016 + Math.random() ** 2 * (wood ? 0.035 : 0.065);
+      this.spawn(pool, {
+        pos: at.clone().add(_p.randomDirection().multiplyScalar(0.04)),
         vel: new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.9, Math.random() - 0.5).multiplyScalar(2.2).addScaledVector(push, 1.5),
         quat: new THREE.Quaternion().random(), spin: new THREE.Vector3().randomDirection().multiplyScalar(14),
-        scale: new THREE.Vector3(s, s, s), life: 2.5 + Math.random(), drag: 3.5,
-      }, _c.copy(color).multiplyScalar(1.5));
+        scale: new THREE.Vector3(s * (0.6 + Math.random() * 0.7), s * (0.8 + Math.random() * 0.8), s),
+        life: 2.5 + Math.random(), drag: wood ? 1.8 : 3.5 + Math.random() * 2,
+      }, _c.copy(color).multiplyScalar(0.9 + Math.random() * 0.6));
     }
   }
 
@@ -331,7 +351,9 @@ export class Vegetation {
     // stonek se přetne v místě zásahu; zbytek zůstane stát (liána viset) a jde sekat znovu
     const hanging = item.hanging;
     const cutAt = at.clone();
-    this.burst(cutAt, CHOP.debrisPerStem, new THREE.Color(0.25, 0.3, 0.08), push);
+    // světlé vnitřní dřevo a pár tmavších cárů kůry a listí
+    this.burst(cutAt, CHOP.debrisPerStem, new THREE.Color(0.22, 0.2, 0.07), push, this.splinters);
+    this.burst(cutAt, CHOP.debrisPerStem >> 1, new THREE.Color(0.14, 0.2, 0.05), push);
     for (const leaf of item.children) {
       if (leaf.alive && (hanging ? leaf.pos.y <= cutAt.y : leaf.pos.y >= cutAt.y)) this.detach(leaf, push);
     }
@@ -354,7 +376,7 @@ export class Vegetation {
   }
 
   update(dt) {
-    const pools = [...this.fallPools, this.chips];
+    const pools = [...this.fallPools, this.chips, this.splinters];
     for (const pool of pools) {
       let dirty = false;
       for (let i = 0; i < pool.n; i++) {
