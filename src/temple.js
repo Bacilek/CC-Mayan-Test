@@ -198,7 +198,9 @@ export function buildTemple(scene, stone, colliders) {
   const torches = [];
   for (const s of [-1, 1]) {
     torches.push(new THREE.Vector3(s * (STAIR_HALF + 0.3), 1.45, STAIR_BOTTOM_Z + 0.35));
-    torches.push(new THREE.Vector3(s * 1.18, TOP + 1.75, cz + D / 2 + 0.38));
+    const front = new THREE.Vector3(s * 1.18, TOP + 1.75, cz + D / 2 + 0.39);
+    front.out = new THREE.Vector3(0, 0, 1);       // stěna je za pochodní, ne vedle
+    torches.push(front);
   }
 
   // místa pro porost na ochozech (nikdy na schodišti)

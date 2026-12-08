@@ -1,6 +1,13 @@
 # Deník cyklů
 Tokeny a časy jsou v `STATS.md`.
 
+## C11 – pochodně nepřepalují kámen (2026-12-09)
+- **Cíl:** u svatyně a na pilířích má být vidět textura kamene, ne bílá skvrna; držáky pochodní u svatyně nemají viset ve vzduchu (kolo 15).
+- **Šlo:** na kameni u svatyně jsou vidět spáry i mech, držáky vycházejí ze stěny; 60 FPS, bez chyb, výstup na vrchol funguje.
+- **Nešlo:** samotný plamen dál svítí doběla (záře), v `3-pochoden` přezařuje i čepel před ním.
+- **Zásek:** žádný.
+- **Dál:** vnitřek svatyně, třetí bariéra („tyčky“), listy.
+
 ## C10 – tvar a povrch listů (2026-12-09)
 - **Cíl:** listy nemají být hladké hranaté plochy: oblý obrys se špičkou, zvlněný okraj, reliéf žilnatiny (kolo 14).
 - **Šlo:** nový obrys a zvlnění v `src/vegetation.js`, normálová mapa listu v `src/textures.js`; 60 FPS, bez chyb, výstup na vrchol funguje.

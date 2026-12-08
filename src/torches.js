@@ -52,9 +52,11 @@ function particles(origins, count, o) {
 export function buildTorches(scene, positions) {
   const wood = new THREE.MeshStandardMaterial({ color: 0x2a1a0e, roughness: 0.9 });
   const iron = new THREE.MeshStandardMaterial({ color: 0x1c1a18, metalness: 0.8, roughness: 0.55 });
+  // směr od stěny; bez udání stojí stěna bokem, dál od středu cesty
+  const outOf = (p) => p.out ?? new THREE.Vector3(-Math.sign(p.x), 0, 0);
   for (const p of positions) {
-    const wallX = Math.sign(p.x) * (Math.abs(p.x) + 0.17);
-    const from = new THREE.Vector3(wallX, p.y - 0.5, p.z);
+    const from = p.clone().addScaledVector(outOf(p), -0.17);
+    from.y -= 0.5;
     const dir = p.clone().sub(from);
     const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.022, dir.length(), 7), wood);
     stick.position.copy(from).addScaledVector(dir, 0.5);
@@ -64,7 +66,8 @@ export function buildTorches(scene, positions) {
     scene.add(stick, cup);
   }
   // počet světel se nemění (jinak by se překládaly shadery), jen se stěhují
-  const spots = positions.map((p, i) => ({ at: p.clone().add(new THREE.Vector3(-Math.sign(p.x) * 0.16, 0.22, 0.12)), phase: i * 17.3, d: 0 }));
+  // světlo je odsazené od stěny dál než plamen, jinak ji útlum 1/d² přepálí doběla
+  const spots = positions.map((p, i) => ({ at: p.clone().addScaledVector(outOf(p), 0.45).add(new THREE.Vector3(0, 0.3, 0.1)), phase: i * 17.3, d: 0 }));
   const lights = Array.from({ length: 4 }, () => {
     const light = new THREE.PointLight(0xff7a22, 4, 9, 2);
     scene.add(light);
