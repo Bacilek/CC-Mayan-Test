@@ -1,0 +1,45 @@
+{
+  "gpu": "ANGLE (AMD, AMD Radeon(TM) 680M (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "software": false,
+  "spots": {
+    "1-start": {
+      "fps": 59.904153354632655,
+      "calls": 127,
+      "triangles": 622186,
+      "scale": "80"
+    },
+    "2-bariera": {
+      "fps": 59.892194050708554,
+      "calls": 126,
+      "triangles": 622060,
+      "scale": "80"
+    },
+    "3-pochoden": {
+      "fps": 59.92808629644422,
+      "calls": 108,
+      "triangles": 621430,
+      "scale": "80"
+    },
+    "4-kamen": {
+      "fps": 59.8802395209581,
+      "calls": 97,
+      "triangles": 621112,
+      "scale": "80"
+    },
+    "5-prehled": {
+      "fps": 59.880239520958085,
+      "calls": 128,
+      "triangles": 622312,
+      "scale": "80"
+    }
+  },
+  "chop": {
+    "z": -4.765539350000001,
+    "hits": 427,
+    "blockedAtZ": 1.8595525000000002,
+    "avgFps": 59.70940066434349,
+    "p99ms": 17.299999999999272,
+    "maxMs": 33.400000000001455
+  },
+  "errors": []
+}

@@ -1,0 +1,19 @@
+{
+  "name": "cc-mayan-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prestart": "npm install --no-audit --no-fund",
+    "start": "vite --open",
+    "build": "vite build",
+    "shots": "node tools/shots.mjs",
+    "stats": "node tools/stats.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2",
+    "vite": "8.4.2"
+  }
+}
