@@ -1,6 +1,13 @@
 # Deník cyklů
 Tokeny a časy jsou v `STATS.md`.
 
+## C9 – hloubka popředí (2026-12-09)
+- **Cíl:** popředí nemá být jednolitě zelené: tmavší spodek porostu, světlejší vršky, víc odstínů listů (kolo 13).
+- **Šlo:** stín podle výšky v shaderu a paleta listů; 60 FPS, bez chyb, výstup na vrchol funguje.
+- **Nešlo:** suché a modrozelené listy jsou v oranžovém světle málo výrazné.
+- **Zásek:** spodek 0.28 dělal trávu černou (nyní 0.45). Čtvrté náhodné číslo v `leafColor` přeskládalo porost, opraveno. Jeden běh spadl na 1 FPS, opakování prošlo.
+- **Dál:** pochodně u svatyně, tvar listů, spolehlivost testu sekání.
+
 ## C1 – založení repa (2026-12-08)
 - **Cíl:** git, veřejné repo, přečíst zadání.
 - **Šlo:** repo, `.gitignore` chránící obrázky a údaje o PC.

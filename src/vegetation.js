@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { rng, leafTexture, barkTextures } from './textures.js';
-import { CHOP } from './config.js';
+import { CHOP, FOLIAGE } from './config.js';
 
 export const windUniform = { value: 0 };
 const UP = new THREE.Vector3(0, 1, 0);
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 
 // Pohupování ve vertex shaderu; weight = jak moc se vrchol hýbe (GLSL výraz)
-export function addSway(material, weight, amp = 0.045) {
+// depth = falešný stín v porostu: u země tma, vršky světlé (jen pro MeshStandardMaterial)
+export function addSway(material, weight, amp = 0.045, depth = false) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = windUniform;
     shader.vertexShader = 'uniform float uTime;\n' + shader.vertexShader.replace(
@@ -24,8 +25,20 @@ export function addSway(material, weight, amp = 0.045) {
       mvPosition = viewMatrix * mvPosition;
       gl_Position = projectionMatrix * mvPosition;`
     );
+    if (!depth) return;
+    shader.vertexShader = 'varying float vHeight;\n' + shader.vertexShader.replace(
+      'mvPosition = viewMatrix * mvPosition;', 'vHeight = mvPosition.y;\n      mvPosition = viewMatrix * mvPosition;');
+    const { floor, top, from, to } = FOLIAGE;
+    shader.fragmentShader = 'varying float vHeight;\n' + shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+      float shade = mix(${floor.toFixed(3)}, ${top.toFixed(3)}, smoothstep(${from.toFixed(3)}, ${to.toFixed(3)}, vHeight));
+      diffuseColor.rgb *= shade;
+      // prosvítání v barvě listu, jinak by suché a tmavé listy zůstaly zelené
+      totalEmissiveRadiance *= shade * shade * clamp(vColor.rgb * 5.0, 0.0, 2.0);`
+    );
   };
-  material.customProgramCacheKey = () => weight + amp;
+  material.customProgramCacheKey = () => weight + amp + depth;
   return material;
 }
 
@@ -76,9 +89,9 @@ export class Vegetation {
     const leafMat = addSway(new THREE.MeshStandardMaterial({
       map: tex, side: THREE.DoubleSide, roughness: 0.62, metalness: 0,
       emissive: 0x1c2a08, emissiveMap: tex,   // náhrada prosvítání proti slunci
-    }), 'transformed.y');
+    }), 'transformed.y', 0.045, true);
     const bark = barkTextures();
-    const stemMat = addSway(new THREE.MeshStandardMaterial({ ...bark, color: 0xd8e890, emissive: 0x141c06 }), '0.25', 0.02);
+    const stemMat = addSway(new THREE.MeshStandardMaterial({ ...bark, color: 0xd8e890, emissive: 0x141c06 }), '0.25', 0.02, true);
     const stemGeo = new THREE.CylinderGeometry(0.75, 1, 1, 6, 1).translate(0, 0.5, 0);
 
     const specs = [[], [], [], []]; // 3 druhy listů + stonky
@@ -133,7 +146,10 @@ export class Vegetation {
   }
 
   leafColor(r, dim = 1) {
-    return new THREE.Color().setHSL(0.21 + r() * 0.12, 0.55 + r() * 0.3, (0.17 + r() * 0.2) * dim);
+    // přesně 3 čísla z generátoru, jinak se přeskládá rozmístění porostu
+    let pick = r();
+    const [, h, s, l] = FOLIAGE.palette.find(([share]) => (pick -= share) < 0) ?? FOLIAGE.palette[0];
+    return new THREE.Color().setHSL(h + (r() - 0.5) * 0.05, s, (l + (r() - 0.5) * 0.12) * dim);
   }
 
   addLeaf(specs, kind, base, dir, len, color, decor = false, parent = null) {

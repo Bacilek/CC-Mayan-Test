@@ -13,6 +13,18 @@ export const CHOP = {
   hitPadding: 0.11,        // m, tolerance zásahu kolem čepele
 };
 
+export const FOLIAGE = {
+  floor: 0.45,            // jas porostu u země
+  top: 1.25,              // jas vršků
+  from: 0.1, to: 1.6,     // m, rozsah přechodu
+  palette: [              // [podíl, odstín, sytost, světlost]
+    [0.48, 0.27, 0.65, 0.26],  // zelená
+    [0.24, 0.36, 0.50, 0.17],  // tmavá modrozelená
+    [0.20, 0.20, 0.75, 0.38],  // mladá žlutozelená
+    [0.08, 0.09, 0.60, 0.27],  // suchá hnědá
+  ],
+};
+
 export const PLAYER = {
   height: 1.65,
   speed: 2.6,
