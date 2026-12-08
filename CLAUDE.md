@@ -13,7 +13,7 @@ Hotová džungle i chrám (kolo 9). Uživatel chce minimum vstupů a testování
 - `src/environment.js` obloha, světla, kámen, stromy · `src/textures.js` procedurální textury · `src/torches.js` oheň
 
 ## Příkazy
-`npm start` hra · `npm run shots -- N` kontrolní kolo · `npm run stats` statistika
+`npm start` hra · `npm run shots -- N` kontrolní kolo · `npm run stats` statistika · `npm run auto -- N` N cyklů s čistým kontextem (spouští uživatel)
 
 ## Pravidla
 - Priorita: plynulost na Radeon 680M, displej 1536×790 CSS při 125 %.

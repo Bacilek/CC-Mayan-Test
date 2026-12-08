@@ -31,3 +31,9 @@ Tokeny a časy jsou v `STATS.md`.
 - **Nešlo:** ruka, tmavý obraz, jednoduchá geometrie chrámu.
 - **Zásek:** předloktí před okem; posun póz nepomohl, pomohlo oddělit paži od mačety.
 - **Dál:** světlo a expozice, detaily chrámu, listy, ruka.
+
+## C6 – kontext, automatické cykly, světlo (2026-12-09)
+- **Cíl:** zmenšit kontext, skript místo /clear, kolo 10.
+- **Šlo:** projektové nastavení vypíná konektory, artefakty, vestavěné a hyperframes skills; `tools/autorun.mjs`; světlejší obraz.
+- **Neověřeno:** celý běh `npm run auto` (spouští uživatel).
+- **Dál:** pochodně, detaily chrámu, listy, ruka.

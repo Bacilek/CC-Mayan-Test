@@ -1,3 +1,16 @@
 {
-  "disableClaudeAiConnectors": true
+  "disableClaudeAiConnectors": true,
+  "enableArtifact": false,
+  "disableBundledSkills": true,
+  "skillOverrides": {
+    "hyperframes": "off",
+    "hyperframes-animation": "off",
+    "hyperframes-audio": "off",
+    "hyperframes-cli": "off",
+    "hyperframes-core": "off",
+    "hyperframes-creative": "off",
+    "hyperframes-keyframes": "off",
+    "hyperframes-registry": "off",
+    "media-use": "off"
+  }
 }

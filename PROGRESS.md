@@ -14,6 +14,7 @@ interní rozlišení 80 %. FPS je omezené vsync na 60, rezerva výkonu proto ne
 | 7 | Krok 4: chrám a džungle; sek bez švihu, porost ve vzduchu (zpětná vazba) | stavba hotová, švih se šmouhou a svistem, liány na větvích. Zjištěno: stromy jako lízátka, černé průčelí, ruka zakrývá obraz | 60; při sekání 59,8, nejhorší snímek 50 ms | 83–216 | 183–622 tis. |
 | 8 | Stromy jako lízátka, černé průčelí chrámu | tmavší a nižší koruny, podrost, silnější výplňové světlo. Stromy pomohly, chrám málo; předloktí se zhoršilo | 60; při sekání 59,8, nejhorší snímek 33 ms | 83–216 | 189–628 tis. |
 | 9 | Předloktí zakrývá obraz, chrám tmavý a zamechovaný | paže jako samostatný díl k pevnému lokti, vlastní světlejší textura chrámu | 60; při sekání 59,8, nejhorší snímek 33 ms | 83–216 | 189–628 tis. |
+| 10 | Celý obraz tmavý | expozice 1,18, silnější rozptýlené světlo | 60; při sekání 59,9, nejhorší snímek 18 ms | 83–216 | 189–628 tis. |
 
 Commit po každém kole jsem u kol 1–5 **nedodržel**, jsou v jednom společném. Od dalšího kola commit po každém.
 
@@ -21,7 +22,8 @@ Kola 1–5 se měřila v okně 1920×1080, od kola 6 v rozměrech notebooku (153
 
 ## Známé slabiny
 - Ruka je z kapslí a vypadá uměle i po mnoha kolech. Podle zadání by šel navrhnout CC0 model ruky (konkrétní zatím neověřen).
-- Celý obraz je tmavý, popředí splývá do zelenohnědé.
+- Pochodně u svatyně zblízka přepalují kámen.
+- Popředí je jednolitě zelené, málo hloubky.
 - Chrám je z hladkých kvádrů: chybí reliéfy, rozpad hran a výraznější porost na ochozech.
 - Třetí bariéra působí jako řada tyček.
 - Listy jsou hladké hranaté plochy; stromy zblízka prozradí zkřížené karty.

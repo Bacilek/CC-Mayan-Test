@@ -61,7 +61,7 @@ export function buildEnvironment(scene) {
   scene.fog = new THREE.FogExp2(FOG, 0.034);
   scene.add(sky());
 
-  scene.add(new THREE.HemisphereLight(0xa88a9c, 0x4a5420, 2.7));
+  scene.add(new THREE.HemisphereLight(0xc0a8b4, 0x6a7030, 3.1));
   const sun = new THREE.DirectionalLight(0xff9448, 3.6);
   sun.position.copy(SUN_DIR).multiplyScalar(30);
   sun.castShadow = true;
