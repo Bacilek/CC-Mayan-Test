@@ -13,7 +13,7 @@ Hotová džungle i chrám (kolo 11). Uživatel chce minimum vstupů a testován�
 - `src/environment.js` obloha, světla, kámen, stromy · `src/textures.js` procedurální textury · `src/torches.js` oheň
 
 ## Příkazy
-`npm start` hra · `npm run shots -- N` kontrolní kolo · `npm run stats` statistika · `npm run auto -- N` N cyklů s čistým kontextem (spouští uživatel)
+`npm start` hra · `npm run shots -- N` kontrolní kolo · `npm run stats` statistika · `npm run auto -- N` N cyklů s čistým kontextem (spouští Claude sám na pozadí)
 
 ## Pravidla
 - Priorita: plynulost na Radeon 680M, displej 1536×790 CSS při 125 %.
@@ -29,4 +29,5 @@ Hotová džungle i chrám (kolo 11). Uživatel chce minimum vstupů a testován�
 - Na konci cyklu s hotovým zápisem doporučit uživateli `/clear`.
 
 ## Cykly
+Uživatel dal trvalý souhlas (2026-12-09): práci posouvat sám přes `npm run auto -- 5` na pozadí, po doběhnutí zkontrolovat výsledek a spustit další dávku. Skončit, až slabiny přestanou jít zlepšovat nebo dojde limit.
 Cyklus = jeden ucelený úsek práce s jedním cílem. Na začátku zapsat cíl do `CYCLES.md`, na konci: co šlo, co nešlo, kde se zaseklo, co dál.
