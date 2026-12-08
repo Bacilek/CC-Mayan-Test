@@ -1,7 +1,7 @@
 # CC-Mayan-Test
 
 Three.js, first-person: mezoamerický chrám v džungli za soumraku.
-**Stav: testovací úsek 10 × 10 m se sekáním.** Džungle a chrám přijdou po schválení sekání.
+**Stav: džungle a chrám hotové (kolo 9).** Prosekej se k pyramidě a vylez po schodech do svatyně. Slabiny jsou v PROGRESS.md.
 
 ## Spuštění
 Potřeba Node.js 20+ a Chrome.
