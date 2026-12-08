@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CHOP } from './config.js';
+import { buildHand } from './hand.js';
 
 // Pózy v prostoru kamery: g = úchop, d = směr čepele, f = směr plochy čepele
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -60,26 +61,7 @@ function buildModel() {
     m.rotation.x = Math.PI / 2; m.position.y = y; g.add(m);
   }
 
-  // pravá ruka svírající rukojeť
-  const skin = new THREE.MeshStandardMaterial({ color: 0x8c7060, roughness: 0.8 });
-  const capsule = (a, b, r, mat = skin) => {
-    const d = b.clone().sub(a);
-    const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, d.length(), 4, 10), mat);
-    m.position.copy(a).addScaledVector(d, 0.5);
-    m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
-    g.add(m);
-    return m;
-  };
-  for (let i = 0; i < 4; i++) {
-    const y = 0.042 - i * 0.025;
-    capsule(V(0.026, y, 0.018), V(0.006, y, 0.034), 0.0115);
-    capsule(V(0.006, y, 0.034), V(-0.024, y - 0.002, 0.016), 0.011);
-    capsule(V(-0.024, y - 0.002, 0.016), V(-0.020, y - 0.004, -0.012), 0.0105);
-    capsule(V(0.026, y, 0.018), V(0.030, y - 0.008, -0.016), 0.012);
-  }
-  capsule(V(0.024, -0.03, -0.012), V(0.004, 0.035, -0.027), 0.014);
-  capsule(V(0.004, 0.035, -0.027), V(-0.016, 0.058, -0.016), 0.0115);
-  capsule(V(0.020, -0.004, -0.014), V(0.030, -0.07, -0.004), 0.032);
+  g.add(buildHand());
   return g;
 }
 

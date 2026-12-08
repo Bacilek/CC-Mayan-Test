@@ -2,13 +2,13 @@
 Three.js (r0.187) + Vite, first-person chrám v džungli. Zadání: `task.md`. S uživatelem česky.
 
 ## Stav
-Hotová džungle i chrám (kolo 9). Uživatel chce minimum vstupů a testování: pracovat a hodnotit samostatně, neptat se na schválení kroků. Další cíle v `PROGRESS.md` → Známé slabiny.
+Hotová džungle i chrám (kolo 11). Uživatel chce minimum vstupů a testování: pracovat a hodnotit samostatně, neptat se na schválení kroků. Další cíle v `PROGRESS.md` → Známé slabiny.
 
 ## Mapa kódu
 - `src/config.js` všechny ladicí parametry
 - `src/main.js` renderer, ovládání, kolize, smyčka, HUD, `window.game` pro testy
 - `src/vegetation.js` porost (instance), pahýly, padání, hustota pro kolize
-- `src/machete.js` model, pózy seků, zásah v prostoru obrazovky
+- `src/machete.js` model, pózy seků, zásah v prostoru obrazovky · `src/hand.js` síť ruky
 - `src/temple.js` pyramida a výška podlahy · `src/jungle.js` les a hory · `src/fog.js` mlha, směr slunce
 - `src/environment.js` obloha, světla, kámen, stromy · `src/textures.js` procedurální textury · `src/torches.js` oheň
 

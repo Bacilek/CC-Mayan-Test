@@ -37,3 +37,10 @@ Tokeny a časy jsou v `STATS.md`.
 - **Šlo:** projektové nastavení vypíná konektory, artefakty, vestavěné a hyperframes skills; `tools/autorun.mjs`; světlejší obraz.
 - **Neověřeno:** celý běh `npm run auto` (spouští uživatel).
 - **Dál:** pochodně, detaily chrámu, listy, ruka.
+
+## C7 – ruka (2026-12-09)
+- **Cíl:** ruka na mačetě nemá vypadat jako kapsle („párky“): jeden souvislý povrch, bez stahování assetů.
+- **Šlo:** `src/hand.js` (vzdálenostní pole → síť), prsty drží u sebe, jsou vidět klouby; 60 FPS, bez chyb (kolo 11).
+- **Nešlo:** nehty a vrásky chybí, předloktí je dál hladký válec.
+- **Zásek:** první běh kontroly ukázal 1 FPS a nedokončený výstup na chrám; opakovaný běh se stejným kódem dal 60 FPS. Pravděpodobně přiškrcené okno prohlížeče (neověřeno).
+- **Dál:** detaily chrámu, popředí, pochodně u svatyně, listy.

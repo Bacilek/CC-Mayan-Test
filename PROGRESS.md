@@ -15,13 +15,14 @@ interní rozlišení 80 %. FPS je omezené vsync na 60, rezerva výkonu proto ne
 | 8 | Stromy jako lízátka, černé průčelí chrámu | tmavší a nižší koruny, podrost, silnější výplňové světlo. Stromy pomohly, chrám málo; předloktí se zhoršilo | 60; při sekání 59,8, nejhorší snímek 33 ms | 83–216 | 189–628 tis. |
 | 9 | Předloktí zakrývá obraz, chrám tmavý a zamechovaný | paže jako samostatný díl k pevnému lokti, vlastní světlejší textura chrámu | 60; při sekání 59,8, nejhorší snímek 33 ms | 83–216 | 189–628 tis. |
 | 10 | Celý obraz tmavý | expozice 1,18, silnější rozptýlené světlo | 60; při sekání 59,9, nejhorší snímek 18 ms | 83–216 | 189–628 tis. |
+| 11 | Ruka z kapslí („párky“) | souvislá síť z hladce spojeného pole (`src/hand.js`), klouby a rýhy ve vrcholových barvách | 60; při sekání 59,8, nejhorší snímek 33 ms | 65–198 | 213–652 tis. |
 
 Commit po každém kole jsem u kol 1–5 **nedodržel**, jsou v jednom společném. Od dalšího kola commit po každém.
 
 Kola 1–5 se měřila v okně 1920×1080, od kola 6 v rozměrech notebooku (1536×790, 125 %).
 
 ## Známé slabiny
-- Ruka je z kapslí a vypadá uměle i po mnoha kolech. Podle zadání by šel navrhnout CC0 model ruky (konkrétní zatím neověřen).
+- Ruka je souvislá, ale bez nehtů a vrásek; předloktí je hladký válec.
 - Pochodně u svatyně zblízka přepalují kámen.
 - Popředí je jednolitě zelené, málo hloubky.
 - Chrám je z hladkých kvádrů: chybí reliéfy, rozpad hran a výraznější porost na ochozech.
@@ -32,4 +33,4 @@ Kola 1–5 se měřila v okně 1920×1080, od kola 6 v rozměrech notebooku (153
 - Nový švih jsem ověřil jen skriptem a snímkem; pocit v ruce automaticky ověřit nejde.
 
 ## CC0 assety
-Zatím nic nestaženo. Jediný kandidát je ruka.
+Zatím nic nestaženo. Ruka je procedurální.
