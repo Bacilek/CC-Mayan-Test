@@ -129,13 +129,17 @@ export function barkTextures(size = 256) {
 export function leafTexture(size = 256) {
   return bake(size, (u, v) => {
     const mid = 1 - smooth(0.006, 0.03, Math.abs(u - 0.5));
-    const s = Math.abs(((v - Math.abs(u - 0.5) * 0.7 + 1) * 9) % 1);
-    const d = Math.min(s, 1 - s); // 0 na postranní žíle, 0.5 uprostřed pole
-    const side = (1 - smooth(0.02, 0.12, d)) * 0.35;
+    const a = Math.abs(u - 0.5);
     const n = fbm(u, v, 8, 5);
-    const l = 150 + (n - 0.5) * 150 + Math.max(mid, side) * 60;
-    // reliéf: vypouklá pole mezi žilami, rýhy v žilách
-    const height = smooth(0, 0.5, d) * 0.8 - mid * 1.5 + n * 0.8;
+    // postranní žíly: obloukem ke špičce, nepravidelné rozestupy, každá strana jinak
+    const warp = (fbm(u + 0.37, v + 0.71, 4, 3) - 0.5) * 0.9;
+    const s = ((v - a * 0.6 - a * a * 0.9 + 1) * 6 + warp + (u > 0.5 ? 0.43 : 0)) % 1;
+    const d = Math.min(s, 1 - s); // 0 na postranní žíle, 0.5 uprostřed pole
+    // tenké a k okraji slábnou, jinak z dálky dělají pruhy
+    const side = (1 - smooth(0.01, 0.07, d)) * (1 - smooth(0.15, 0.45, a));
+    const l = 150 + (n - 0.5) * 95 + Math.max(mid * 60, side * 32);
+    // reliéf jen mělký: šikmé světlo ho jinak zvýrazní do „zebry“ (nebo šum do mramoru)
+    const height = smooth(0, 0.25, d) * 0.12 - mid * 1.2 + n * 0.35;
     return [l * 0.95, Math.min(255, l * 1.05), l * 0.8, height, 0.6];
   }, 1.5);
 }

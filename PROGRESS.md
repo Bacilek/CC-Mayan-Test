@@ -23,6 +23,7 @@ interní rozlišení 80 %. FPS je omezené vsync na 60, rezerva výkonu proto ne
 | 16 | Ve svatyni plochá tmavá deska nad holou zdí | překlad nad vchody, ustupující klenba, stéla s maskou, boční desky, oltář s kolizí a dvě pochodně uvnitř | 60; při sekání 59,9, nejhorší snímek 18 ms | 72–205 | 299–803 tis. |
 | 17 | Z vrcholu chrámu holé tyče s trsy nad hlínou, bez mlhy | koruny z kulatých trsů, spodní větve, střední patro lesa; pásy páry viditelné jen z výšky (`fog.js`) | 60; při sekání 59,8, nejhorší snímek 33 ms | 72–205 | 315–819 tis. |
 | 18 | Úlomky při seku jako ploché trojúhelníky | zubaté prohnuté útržky listů různé velikosti, ze stonků třísky a cáry; první běh měl třísky jako bílé jehly, ztmaveny | 60; při sekání 59,9, nejhorší snímek 18 ms | 73–206 | 322–826 tis. |
+| 19 | Pruhované listy („zebra“) v záběru seku | méně postranních žil, nepravidelné a k okraji slábnoucí, mělký reliéf; první běh měl místo pruhů „mramor“, ztlumen šum (`textures.js`) | 60; při sekání 59,9, nejhorší snímek 18 ms | 73–206 | 322–826 tis. |
 
 Commit po každém kole jsem u kol 1–5 **nedodržel**, jsou v jednom společném. Od dalšího kola commit po každém.
 
@@ -31,7 +32,7 @@ Kola 1–5 se měřila v okně 1920×1080, od kola 6 v rozměrech notebooku (153
 ## Známé slabiny
 Přednost podle zadání: vizuál a pocit ze sekání.
 - Z vrcholu chrámu: les v dálce je souvislejší, ale kolem hratelné plochy jsou dál vidět rovné kmeny a holá hlína; koruny mají ploché spodky ve stejné výšce, pásy mlhy jsou slabší než v ref/temple.png.
-- Listy v záběru seku jsou výrazně pruhované („zebra“), hlavně žlutavé proti světlu.
+- Listy zblízka v záběru seku vypadají jako ploché lomené plochy (trojúhelníkové špičky, viditelné hrany segmentů).
 - Úlomky při seku jsou drobné a na snímku málo čitelné; v pohybu neověřeno.
 - (dohled) Kmeny a bariéry působí pravidelně, jako lešení; vodorovné větve jsou rovné tyče.
 - Ruka je souvislá, ale bez nehtů a vrásek; předloktí je hladký válec.
@@ -40,7 +41,7 @@ Přednost podle zadání: vizuál a pocit ze sekání.
 - Test sekání v `tools/shots.mjs` má velký rozptyl dosažené vzdálenosti mezi běhy; občas běh spadne na 1 FPS a je nutné ho opakovat.
 - Reliéfy chrámu jsou z hranatých kvádrů s roztaženou texturou; hrany schodiště a vnějšek svatyně zůstaly hladké.
 - Třetí bariéra působí jako řada tyček.
-- Listy zblízka mají pořád rovné úseky obrysu a pravidelnou žilnatinu; stromy prozradí zkřížené karty.
+- Listy zblízka mají pořád rovné úseky obrysu a skvrnitý povrch; stromy prozradí zkřížené karty.
 - Mlha je analytická výšková se statickými chomáči, bez světelných paprsků.
 - Pochodně nevrhají stíny.
 - Nový švih jsem ověřil jen skriptem a snímkem; pocit v ruce automaticky ověřit nejde.

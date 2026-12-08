@@ -93,3 +93,10 @@ Tokeny a časy jsou v `STATS.md`.
 - **Nešlo:** z dálky (od paty) jsou reliéfy málo čitelné; svatyně beze změny.
 - **Zásek:** první verze listů vypadala jako světlé kosočtverce, pomohlo ztmavit a zúžit.
 - **Dál:** pochodně u svatyně, popředí, listy.
+
+## C9 – pruhované listy (2026-12-09)
+- **Cíl:** listy v záběru seku nemají být pruhované („zebra“), hlavně proti světlu; žilnatina méně pravidelná (kolo 19).
+- **Šlo:** pruhy zmizely, žíly jsou jemné a obloukovité; 60 FPS, bez chyb.
+- **Nešlo:** geometrie listů zblízka je dál hranatá.
+- **Zásek:** po odstranění pruhů vystoupil šum textury jako mramor, pomohlo ho ztlumit.
+- **Dál:** tvar listů (více segmentů za cenu trojúhelníků), pravidelnost kmenů a bariér.
