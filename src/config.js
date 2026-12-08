@@ -1,12 +1,13 @@
 // Všechny ladicí parametry na jednom místě. Po uložení se hra sama obnoví.
 export const CHOP = {
-  swingTime: 0.30,        // s, délka samotného seku (menší = rychlejší)
-  windupTime: 0.08,       // s, nápřah
-  recoverTime: 0.18,      // s, návrat
+  swingTime: 0.24,        // s, délka samotného seku (menší = rychlejší)
+  snap: 2.4,              // ostrost začátku švihu (1 = rovnoměrný pohyb)
+  windupTime: 0.09,       // s, nápřah
+  recoverTime: 0.22,      // s, návrat
   reach: 1.9,             // m, dosah zásahu od očí
-  leafResistance: 0.010,  // o kolik jeden list zpomalí sek (0 = žádný odpor)
-  stemResistance: 0.10,   // totéž pro stonek / liánu
-  minSpeed: 0.35,         // nejnižší násobek rychlosti seku při odporu
+  leafResistance: 0.004,  // o kolik jeden list zpomalí sek (0 = žádný odpor)
+  stemResistance: 0.05 ,   // totéž pro stonek / liánu
+  minSpeed: 0.72,         // nejnižší násobek rychlosti seku při odporu
   debrisPerLeaf: 4,       // úlomky z jednoho listu
   debrisPerStem: 10,      // úlomky ze stonku
   hitPadding: 0.11,        // m, tolerance zásahu kolem čepele
@@ -30,4 +31,4 @@ export const GFX = {
   bloom: { strength: 0.35, radius: 0.5, threshold: 1.1 },
 };
 
-export const WORLD = { size: 10 };
+export const WORLD = { minX: -13, maxX: 13, minZ: -38, maxZ: 4.8 };

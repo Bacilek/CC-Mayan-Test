@@ -65,8 +65,9 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vect
 const _c = new THREE.Color(), _d = new THREE.Vector3(), _e = new THREE.Euler();
 
 export class Vegetation {
-  constructor(scene) {
+  constructor(scene, env) {
     this.scene = scene;
+    this.env = env;
     this.items = [];          // sekatelné listy a stonky
     this.falling = [];
     this.grid = new Map();    // prostorový hash 0.5 m (XZ)
@@ -83,19 +84,28 @@ export class Vegetation {
     const specs = [[], [], [], []]; // 3 druhy listů + stonky
     this.layout(specs, r);
 
-    this.meshes = specs.map((list, kind) => {
-      const geo = kind < 3 ? KINDS[kind].geo() : stemGeo;
-      const mesh = new THREE.InstancedMesh(geo, kind < 3 ? leafMat : stemMat, list.length);
-      mesh.castShadow = mesh.receiveShadow = true;
-      list.forEach((it, i) => {
-        it.mesh = mesh; it.index = i; it.kind = kind; it.alive = true;
-        mesh.setMatrixAt(i, it.matrix);
-        mesh.setColorAt(i, it.color);
-        if (!it.decor) this.register(it);
-      });
-      mesh.computeBoundingSphere();
-      scene.add(mesh);
-      return mesh;
+    // instance po pásech podle z, aby šlo odříznout porost mimo záběr
+    const geos = [0, 1, 2].map((k) => KINDS[k].geo()).concat(stemGeo);
+    specs.forEach((list, kind) => {
+      const bands = new Map();
+      for (const it of list) {
+        const key = Math.floor(it.pos.z / 8) + (it.decor ? '-d' : '');
+        if (!bands.has(key)) bands.set(key, []);
+        bands.get(key).push(it);
+      }
+      for (const [key, band] of bands) {
+        const mesh = new THREE.InstancedMesh(geos[kind], kind < 3 ? leafMat : stemMat, band.length);
+        mesh.castShadow = !key.endsWith('-d');
+        mesh.receiveShadow = true;
+        band.forEach((it, i) => {
+          it.mesh = mesh; it.index = i; it.kind = kind; it.alive = true;
+          mesh.setMatrixAt(i, it.matrix);
+          mesh.setColorAt(i, it.color);
+          if (!it.decor) this.register(it);
+        });
+        mesh.computeBoundingSphere();
+        scene.add(mesh);
+      }
     });
 
     // padající díly a úlomky: pevné kruhové zásobníky
@@ -107,13 +117,19 @@ export class Vegetation {
       return { mesh, n, next: 0, slots: new Array(n).fill(null) };
     };
     const plain = new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.7, emissive: 0x1c2a08, emissiveMap: tex });
-    this.fallPools = [0, 1, 2].map((k) => pool(this.meshes[k].geometry, plain, 160));
+    this.fallPools = [0, 1, 2].map((k) => pool(geos[k], plain, 160));
     this.fallPools.push(pool(stemGeo, new THREE.MeshStandardMaterial({ ...bark, color: 0xd8e890 }), 48));
     const chip = new THREE.BufferGeometry();
     chip.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.4, 0, 0.6, -0.1, 0.1, -0.1, 0.6, 0], 3));
     chip.setAttribute('uv', new THREE.Float32BufferAttribute([0.3, 0.3, 0.7, 0.4, 0.5, 0.8], 2));
     chip.computeVertexNormals();
     this.chips = pool(chip, plain, 600);
+  }
+
+  // Stojí rostlina v kameni? (s rezervou na délku listů)
+  inStone(x, z, margin = 0.4) {
+    if (Math.abs(z + 4.8) < 0.45 + margin && Math.abs(x) > 1.5 - margin && Math.abs(x) < 5 + margin) return true;
+    return this.env.colliders.some((c) => c.r !== undefined && Math.hypot(x - c.x, z - c.z) < c.r + margin);
   }
 
   leafColor(r, dim = 1) {
@@ -146,7 +162,7 @@ export class Vegetation {
     const item = { matrix: new THREE.Matrix4().compose(from, q, scale), quat: q, pos: from.clone(), scale, decor,
       color: new THREE.Color().setScalar(0.8 + this.rand() * 0.4), children: [], radius: thick, weight: 1.5,
       points: Array.from({ length: n }, (_, i) => from.clone().lerp(to, (i + 0.5) / n)) };
-    item.hanging = from.y > 0.5;
+    item.hanging = from.y > 0.5;   // liána drží nahoře, spodek visí
     item.top = to.clone();
     item.length = len;
     item.original = { pos: item.pos, top: item.top, length: len, weight: item.weight, points: [...item.points] };
@@ -174,54 +190,51 @@ export class Vegetation {
 
   layout(specs, r) {
     const kindPick = () => (r() < 0.45 ? 0 : r() < 0.55 ? 1 : 2);
-    // Husté bariéry napříč úsekem, kterými je nutné se prosekat
-    for (const [zc, depth, n] of [[1.2, 0.9, 70], [-2.0, 1.0, 76]]) {
+    // Husté bariéry napříč, kterými je nutné se prosekat
+    const barriers = [[1.2, 0.9, 70], [-2.0, 1.0, 76], [-10.5, 1.1, 80]];
+    barriers.forEach(([zc, depth, n], b) => {
       for (let i = 0; i < n; i++) {
-        const x = -5 + 10 * ((i + r()) / n);
-        this.plant(specs, x, zc + (r() - 0.5) * depth, 1.1 + r() * 1.0, kindPick());
+        const x = -5.8 + 11.6 * ((i + r()) / n), z = zc + (r() - 0.5) * depth;
+        if (!this.inStone(x, z)) this.plant(specs, x, z, 1.1 + r() * 1.0, kindPick());
       }
-      // liány visící shora
-      for (let i = 0; i < 14; i++) {
-        const x = -4.8 + r() * 9.6, z = zc + (r() - 0.5) * depth;
-        const stem = this.addStem(specs, new THREE.Vector3(x, 0.7 + r() * 0.5, z), new THREE.Vector3(x + (r() - 0.5) * 0.4, 3.0, z), 0.008);
+      // liány visící z větve nad bariérou
+      const branch = this.env.branches[b];
+      for (let i = 0; i < 18; i++) {
+        const x = -4.8 + r() * 9.6, y = branch.yAt(x), bottom = 0.7 + r() * 0.8;
+        const stem = this.addStem(specs, new THREE.Vector3(x + (r() - 0.5) * 0.12, bottom, zc + (r() - 0.5) * 0.12), new THREE.Vector3(x, y, zc), 0.008);
         for (let k = 0; k < 14; k++) {
           const p = stem.points[Math.floor(r() * stem.points.length)];
           const a = r() * Math.PI * 2;
           stem.children.push(this.addLeaf(specs, 2, p, new THREE.Vector3(Math.cos(a), -0.6, Math.sin(a)).normalize(), 0.09 + r() * 0.09, this.leafColor(r), false, stem));
         }
       }
-    }
+      // listí porůstající větev
+      for (let i = 0; i < 130; i++) {
+        const x = -6 + r() * 12, a = r() * Math.PI * 2;
+        this.addLeaf(specs, r() < 0.5 ? 0 : 2, new THREE.Vector3(x, branch.yAt(x), zc), new THREE.Vector3(Math.cos(a), r() * 1.2 - 0.7, Math.sin(a)).normalize(), 0.18 + r() * 0.25, this.leafColor(r, 0.7), true);
+      }
+    });
     // roztroušené keře
-    for (let i = 0; i < 26; i++) {
-      const x = -4.6 + r() * 9.2, z = -4.6 + r() * 9.2;
-      if (Math.hypot(x, z - 3.4) < 1.3) continue;
+    for (let i = 0; i < 90; i++) {
+      const x = -8 + r() * 16, z = -18 + r() * 22.6;
+      if (Math.hypot(x, z - 3.4) < 1.3 || this.inStone(x, z) || (z < -5.5 && Math.abs(x) < 2)) continue;
       this.plant(specs, x, z, 0.25 + r() * 0.5, kindPick());
     }
-    // trsy trávy a kapradí (nesekají se, neblokují)
-    for (let i = 0; i < 520; i++) {
-      const x = -7 + r() * 14, z = -7 + r() * 14;
+    // trsy trávy a kapradí (nesekají se, neblokují); na dlažbě jen řídce ve spárách
+    for (let i = 0; i < 1100; i++) {
+      const x = -11 + r() * 22, z = -19 + r() * 25;
+      const paved = Math.abs(x) < 3.5 && z < -5.4;
+      if (this.inStone(x, z, 0.1) || (paved && r() < 0.88)) continue;
       const base = new THREE.Vector3(x, 0, z);
       const col = this.leafColor(r, 0.85);
       for (let k = 0; k < 6; k++) {
         const a = r() * Math.PI * 2;
-        this.addLeaf(specs, 1, base, new THREE.Vector3(Math.cos(a), 0.7 + r() * 1.2, Math.sin(a)).normalize(), 0.18 + r() * 0.25, col, true);
+        this.addLeaf(specs, 1, base, new THREE.Vector3(Math.cos(a), 0.7 + r() * 1.2, Math.sin(a)).normalize(), (0.18 + r() * 0.25) * (paved ? 0.45 : 1), col, true);
       }
-    }
-    // vnější stěna džungle za hranicí úseku
-    for (let i = 0; i < 3400; i++) {
-      const side = Math.floor(r() * 4), along = -8 + r() * 16, off = 5.4 + r() * r() * 2.8;
-      const x = side < 2 ? along : side === 2 ? off : -off;
-      const z = side < 2 ? (side ? off : -off) : along;
-      // průhled k západu slunce nad stěnou
-      const maxY = side === 0 && Math.abs(along) < 3 ? 1.7 : 4.2;
-      const p = new THREE.Vector3(x, r() * maxY, z);
-      const a = r() * Math.PI * 2;
-      const kind = kindPick();
-      this.addLeaf(specs, kind, p, new THREE.Vector3(Math.cos(a), r() - 0.5, Math.sin(a)).normalize(), 0.4 + r() * 0.55, this.leafColor(r, 0.6), true);
     }
   }
 
-  cellKey(x, z) { return (Math.floor(x * 2) + 64) * 256 + Math.floor(z * 2) + 64; }
+  cellKey(x, z) { return (Math.floor(x * 2) + 512) * 1024 + Math.floor(z * 2) + 512; }
 
   register(item) {
     item.cells = new Set(item.points.map((p) => this.cellKey(p.x, p.z)));
@@ -236,7 +249,7 @@ export class Vegetation {
     out.clear();
     for (let ix = Math.floor((x - radius) * 2); ix <= Math.floor((x + radius) * 2); ix++)
       for (let iz = Math.floor((z - radius) * 2); iz <= Math.floor((z + radius) * 2); iz++) {
-        const list = this.grid.get((ix + 64) * 256 + iz + 64);
+        const list = this.grid.get((ix + 512) * 1024 + iz + 512);
         if (list) for (const it of list) if (it.alive) out.add(it);
       }
     return out;

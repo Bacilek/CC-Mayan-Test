@@ -52,7 +52,7 @@ function particles(origins, count, o) {
 export function buildTorches(scene, positions) {
   const wood = new THREE.MeshStandardMaterial({ color: 0x2a1a0e, roughness: 0.9 });
   const iron = new THREE.MeshStandardMaterial({ color: 0x1c1a18, metalness: 0.8, roughness: 0.55 });
-  const lights = positions.map((p, i) => {
+  for (const p of positions) {
     const wallX = Math.sign(p.x) * (Math.abs(p.x) + 0.17);
     const from = new THREE.Vector3(wallX, p.y - 0.5, p.z);
     const dir = p.clone().sub(from);
@@ -62,20 +62,25 @@ export function buildTorches(scene, positions) {
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.04, 0.12, 8), iron);
     cup.position.copy(p).y -= 0.06;
     scene.add(stick, cup);
+  }
+  // počet světel se nemění (jinak by se překládaly shadery), jen se stěhují
+  const spots = positions.map((p, i) => ({ at: p.clone().add(new THREE.Vector3(-Math.sign(p.x) * 0.16, 0.22, 0.12)), phase: i * 17.3, d: 0 }));
+  const lights = Array.from({ length: 4 }, () => {
     const light = new THREE.PointLight(0xff7a22, 4, 9, 2);
-    light.position.copy(p).add(new THREE.Vector3(-Math.sign(p.x) * 0.16, 0.22, 0.12));
-    light.userData.phase = i * 17.3;
     scene.add(light);
     return light;
   });
   const flame = particles(positions, 46, { rate: '1.3', rise: '0.38', spread: '0.045', drift: '0.2', size: '0.14', shrink: '0.75', stretch: '1.5', gain: '0.8' });
   const sparks = particles(positions, 22, { rate: '0.35', rise: '1.5', spread: '0.07', drift: '4.0', size: '0.016', shrink: '0.3', stretch: '1.8', gain: '3.0' });
   scene.add(flame, sparks);
-  return (t) => {
+  return (t, eye) => {
     flame.material.uniforms.uTime.value = sparks.material.uniforms.uTime.value = t;
-    for (const l of lights) {
-      const x = t + l.userData.phase;
+    for (const s of spots) s.d = s.at.distanceToSquared(eye);
+    spots.sort((a, b) => a.d - b.d);
+    lights.forEach((l, i) => {
+      const x = t + spots[i].phase;
+      l.position.copy(spots[i].at);
       l.intensity = 4 * (0.82 + 0.1 * Math.sin(x * 11) + 0.07 * Math.sin(x * 23.7) + 0.06 * Math.sin(x * 5.3));
-    }
+    });
   };
 }

@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { stoneTextures, groundTextures, barkTextures, rng } from './textures.js';
 import { GFX } from './config.js';
+import { SUN_DIR } from './fog.js';
+import { buildTemple, STAIR_BOTTOM_Z } from './temple.js';
+import { buildJungle } from './jungle.js';
 
-export const SUN_DIR = new THREE.Vector3(0.22, 0.30, -0.93).normalize();
 const FOG = new THREE.Color(0x3d3322);
 
 function sky() {
@@ -56,26 +58,26 @@ export function stoneBox(w, h, d, mat, x, y, z) {
 
 export function buildEnvironment(scene) {
   const colliders = []; // kruhy {x,z,r}
-  scene.fog = new THREE.FogExp2(FOG, 0.05);
+  scene.fog = new THREE.FogExp2(FOG, 0.034);
   scene.add(sky());
 
   scene.add(new THREE.HemisphereLight(0xa88a9c, 0x4a5420, 2.7));
   const sun = new THREE.DirectionalLight(0xff9448, 3.6);
-  sun.position.copy(SUN_DIR).multiplyScalar(22);
+  sun.position.copy(SUN_DIR).multiplyScalar(30);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(GFX.shadowSize);
-  Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 5, far: 40 });
+  Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 4, far: 60 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.025;
-  scene.add(sun);
+  scene.add(sun, sun.target);
   // chladná výplň zezadu, aby stíny nebyly černé
   const fill = new THREE.DirectionalLight(0x7f9cc0, 1.4);
   fill.position.set(-4, 6, 8);
   scene.add(fill);
 
   const gt = groundTextures();
-  for (const t of Object.values(gt)) t.repeat.set(14, 14);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(50, 50).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial(gt));
+  for (const t of Object.values(gt)) t.repeat.set(56, 56);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial(gt));
   ground.receiveShadow = true;
   scene.add(ground);
 
@@ -100,24 +102,46 @@ export function buildEnvironment(scene) {
     for (let x = 1.9; x <= 4.7; x += 0.5) colliders.push({ x: s * x, z: -4.75, r: 0.45 });
   }
 
-  // stromy po obvodu
+  // dlážděná cesta k chrámu
+  const paveTex = {};
+  for (const [k, t] of Object.entries(st)) { paveTex[k] = t.clone(); paveTex[k].repeat.set(3.5, 7); }
+  const pave = new THREE.Mesh(new THREE.PlaneGeometry(7, 14.4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ ...paveTex, color: 0xc8c0b0 }));
+  pave.position.set(0, 0.012, (STAIR_BOTTOM_Z - 5.4) / 2 - 0.2);
+  pave.receiveShadow = true;
+  scene.add(pave);
+  // nízké stély podél cesty
+  for (const z of [-8, -12, -16]) for (const s of [-1, 1]) {
+    scene.add(stoneBox(0.8, 0.22, 0.6, stone, s * 3.9, 0.11, z));
+    scene.add(stoneBox(0.55, 1.5, 0.28, stone, s * 3.9, 0.95, z));
+    scene.add(stoneBox(0.7, 0.2, 0.36, stone, s * 3.9, 1.78, z));
+    colliders.push({ x: s * 3.9, z, r: 0.45 });
+  }
+
+  const temple = buildTemple(scene, stone, colliders);
+  torches.push(...temple.torches);
+
   const bark = barkTextures();
   for (const t of Object.values(bark)) t.repeat.set(2, 5);
   const trunkMat = new THREE.MeshStandardMaterial(bark);
-  const r = rng(11);
-  for (const [x, z] of [[-4.2, 3], [4.4, 2.2], [-4.6, -1], [4.5, -2.8], [-3.2, -6.5], [3.6, -6.8], [-6, -4], [6.2, 0.5], [-5.8, 5.6], [3.5, 6]]) {
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.13 + r() * 0.1, 0.28 + r() * 0.15, 9, 9, 6), trunkMat);
-    const p = t.geometry.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const bend = Math.sin(p.getY(i) * 0.6 + x) * 0.18;
-      p.setX(i, p.getX(i) + bend);
+  buildJungle(scene, trunkMat, colliders, temple.ledges);
+
+  // silné větve přes bariéry, ze kterých visí liány
+  const branches = [1.2, -2.0, -10.5].map((z, i) => {
+    const curve = new THREE.CatmullRomCurve3([[-6.4, 3.35, z], [-2.5, 2.95 + i * 0.05, z], [2, 3.1, z], [6.4, 3.4, z]].map((p) => new THREE.Vector3(...p)));
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.09, 7), trunkMat);
+    tube.castShadow = tube.receiveShadow = true;
+    scene.add(tube);
+    for (const x of [-6.4, 6.4]) {
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.32, 8, 9), trunkMat);
+      t.position.set(x, 4, z);
+      t.castShadow = true;
+      scene.add(t);
+      colliders.push({ x, z, r: 0.35 });
     }
-    t.geometry.computeVertexNormals();
-    t.position.set(x, 4.5, z);
-    t.rotation.z = (r() - 0.5) * 0.12;
-    t.castShadow = t.receiveShadow = true;
-    scene.add(t);
-    colliders.push({ x, z, r: 0.35 });
-  }
-  return { colliders, torches, sun };
+    // x se po křivce mění monotónně: výška větve nad daným x
+    const samples = curve.getPoints(60);
+    return { z, yAt: (x) => samples.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a)).y };
+  });
+
+  return { colliders, torches, sun, branches };
 }

@@ -25,6 +25,10 @@ const SPOTS = {
   '3-pochoden': [-0.7, 0.4, 0.95, 0.05],
   '4-kamen': [-2.9, -3.2, 0.1, -0.15],
   '5-prehled': [3.6, 4.4, 0.75, -0.12],
+  '8-cesta': [0, -6.5, 0, 0.12],
+  '9-pata': [3.5, -14, 0.2, 0.25],
+  '10-vrchol': [0.5, -27.6, 0.1, 0.1],
+  '11-vyhled': [2.5, -27.5, 3.4, -0.15],
 };
 const place = ([x, z, yaw, pitch]) => page.evaluate(([x, z, yaw, pitch]) => Object.assign(window.game.player, { x, z, yaw, pitch }), [x, z, yaw, pitch]);
 
@@ -69,6 +73,11 @@ await page.waitForTimeout(500);
 await page.evaluate(() => window.game.machete.swing());
 await page.waitForTimeout(230);
 await page.screenshot({ path: `${out}/6-sek.jpg`, quality: 82 });
+await page.evaluate(() => { Object.assign(window.game.player, { x: 0, z: -17, y: 0, yaw: 0, pitch: 0.2 }); });
+await page.keyboard.down('KeyW');
+await page.waitForTimeout(6000);
+await page.keyboard.up('KeyW');
+report.climb = await page.evaluate(() => ({ z: +window.game.player.z.toFixed(1), y: +window.game.player.y.toFixed(1) }));
 report.canvas = await page.evaluate(() => { const c = document.querySelector('canvas'); return { css: [c.clientWidth, c.clientHeight], window: [innerWidth, innerHeight], render: [c.width, c.height] }; });
 report.errors = [...new Set(errors)].slice(0, 10);
 
@@ -77,6 +86,7 @@ console.log(JSON.stringify(report, null, 2));
 // přehledová dlaždice: jeden malý obrázek místo sedmi velkých (šetří tokeny při kontrole)
 const sheet = await browser.newPage({ viewport: { width: 1200, height: 100 } });
 const names = [...Object.keys(SPOTS), '6-sek', '7-po-seku'];
+names.sort((a, b) => parseInt(a) - parseInt(b));
 await sheet.setContent('<body style="margin:0;display:grid;grid-template-columns:1fr 1fr;background:#000;color:#fff;font:14px sans-serif">' +
   names.map((n) => `<figure style="margin:0;position:relative"><img style="width:100%;display:block" src="data:image/jpeg;base64,${readFileSync(`${out}/${n}.jpg`, 'base64')}"><figcaption style="position:absolute;right:4px;bottom:2px">${n}</figcaption></figure>`).join(''));
 await sheet.screenshot({ path: `${out}/prehled.jpg`, quality: 80, fullPage: true });

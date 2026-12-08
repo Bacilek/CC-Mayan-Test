@@ -86,9 +86,28 @@ function buildModel() {
 }
 
 const ease = (t) => t * t * (3 - 2 * t);
+const TRAIL = 14;
+
+// Šmouha za čepelí: pás z posledních poloh, slábne ke konci
+function buildTrail() {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL * 6), 3));
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TRAIL * 6), 3));
+  const idx = [];
+  for (let i = 0; i < TRAIL - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false }));
+  m.frustumCulled = false;
+  m.renderOrder = 30;
+  return m;
+}
 
 export class Machete {
-  constructor(camera, vegetation, onHit) {
+  constructor(camera, vegetation, onHit, onSwing) {
+    this.onSwing = onSwing;
+    this.trail = buildTrail();
+    this.history = [];
+    camera.add(this.trail);
     this.veg = vegetation;
     this.onHit = onHit;
     this.model = buildModel();
@@ -134,7 +153,25 @@ export class Machete {
     out[1].set(0, BLADE_TO, 0).applyMatrix4(this.model.matrix);
   }
 
+  updateTrail(dt) {
+    if (this.phase !== 'swing') this.history.splice(Math.max(0, this.history.length - Math.ceil(dt * 120)));
+    const { position, color } = this.trail.geometry.attributes;
+    const n = this.history.length;
+    this.trail.visible = n > 1;
+    for (let i = 0; i < TRAIL; i++) {
+      const h = this.history[Math.min(i, n - 1)];
+      if (!h) return;
+      const k = Math.max(0, 1 - i / n) * 0.16;
+      position.setXYZ(i * 2, h[0].x, h[0].y, h[0].z);
+      position.setXYZ(i * 2 + 1, h[1].x, h[1].y, h[1].z);
+      color.setXYZ(i * 2, 0, 0, 0);
+      color.setXYZ(i * 2 + 1, k, k * 0.9, k * 0.75);
+    }
+    position.needsUpdate = color.needsUpdate = true;
+  }
+
   update(dt, moving) {
+    this.updateTrail(dt);
     if (this.phase === 'idle') {
       this.bob += dt * (moving ? 9 : 1.6);
       const a = moving ? 0.012 : 0.003;
@@ -145,23 +182,27 @@ export class Machete {
     if (this.phase === 'windup') {
       this.t += dt / CHOP.windupTime;
       this.setPose(IDLE, SWINGS[this.index][0], ease(Math.min(1, this.t)));
-      if (this.t >= 1) { this.phase = 'swing'; this.t = 0; this.blade(this.prev); }
+      if (this.t >= 1) { this.phase = 'swing'; this.t = 0; this.blade(this.prev); this.u = 0; this.history.length = 0; this.onSwing?.(); }
     } else if (this.phase === 'swing') {
-      // pevné podkroky, aby při nízkém FPS čepel nic nepřeskočila
+      // u = čas seku, t = poloha na dráze (prudký start, doznění na konci).
+      // Pevné podkroky, aby při nízkém FPS čepel nic nepřeskočila.
       let left = (dt / CHOP.swingTime) * this.speed;
       this.camera.updateMatrixWorld();
-      while (left > 0 && this.t < 1) {
-        const step = Math.min(left, 0.06, 1 - this.t);
+      while (left > 0 && this.u < 1) {
+        const step = Math.min(left, 0.022, 1 - this.u);
         left -= step;
-        this.t += step;
+        this.u += step;
+        this.t = 1 - Math.pow(1 - this.u, CHOP.snap);
         this.swingPose(this.t);
         this.blade(this.cur);
         this.sweep();
+        this.history.unshift([this.cur[0].clone().lerp(this.cur[1], 0.35), this.cur[1].clone()]);
+        if (this.history.length > TRAIL) this.history.pop();
         this.prev[0].copy(this.cur[0]);
         this.prev[1].copy(this.cur[1]);
       }
-      this.speed += (1 - this.speed) * Math.min(1, dt * 5);
-      if (this.t >= 1) { this.phase = 'recover'; this.t = 0; }
+      this.speed += (1 - this.speed) * Math.min(1, dt * 10);
+      if (this.u >= 1) { this.phase = 'recover'; this.t = 0; }
     } else {
       this.t += dt / CHOP.recoverTime;
       this.setPose(SWINGS[this.index][2], IDLE, ease(Math.min(1, this.t)));

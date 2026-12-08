@@ -18,3 +18,8 @@ Tokeny a časy jsou v `STATS.md`.
 - **Šlo:** ověřeno 1536×790, 60 FPS; přehledová dlaždice screenshotů místo sedmi velkých.
 - **Nešlo / zjištění:** dřívější údaj 1920×1080 patřil externímu monitoru. `/clear` ani `/compact` agent sám spustit nemůže.
 - **Dál:** `/clear`, vyzkoušet sekání, napsat zpětnou vazbu.
+
+## C4 – švih a porost ve vzduchu (2026-12-09)
+- **Cíl:** sek se švihem a menším odporem; žádný porost bez opory nebo uvnitř kamene.
+- **Zpětná vazba:** zásah sedí, sek plynulý, ale nepůsobí jako švih a při mnoha zásazích trvá moc dlouho.
+- **Od teď:** uživatel chce minimum vstupů, brána před krokem 4 zrušena.
