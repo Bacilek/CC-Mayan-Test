@@ -29,6 +29,7 @@ const SPOTS = {
   '9-pata': [3.5, -14, 0.2, 0.25],
   '10-vrchol': [0.5, -27.6, 0.1, 0.1],
   '11-vyhled': [2.5, -27.5, 3.4, -0.15],
+  '12-reliefy': [5, -19.3, 0.15, 0.02],
 };
 const place = ([x, z, yaw, pitch]) => page.evaluate(([x, z, yaw, pitch]) => Object.assign(window.game.player, { x, z, yaw, pitch }), [x, z, yaw, pitch]);
 

@@ -24,8 +24,44 @@ export function heightAt(x, z) {
   return h;
 }
 
+// Šlahouny s listy přes hrany ochozů, vše v jedné síti (statické, bez kolizí).
+function buildVines(spots, r) {
+  const pos = [], col = [];
+  const c = new THREE.Color();
+  const tri = (a, b, d) => {
+    pos.push(...a, ...b, ...d);
+    for (let i = 0; i < 3; i++) col.push(c.r, c.g, c.b);
+  };
+  for (const s of spots) {
+    const tx = -s.nz, tz = s.nx;   // směr podél hrany
+    const strands = 3 + Math.floor(r() * 5);
+    for (let k = 0; k < strands; k++) {
+      const off = (r() - 0.5) * 0.55, len = 0.2 + r() * r() * 0.95;
+      for (let t = -0.12; t < len; t += 0.075) {
+        // část před hranou leží na plošině, zbytek visí dolů
+        const out = t < 0 ? t * 2 : 0.02 + r() * 0.05, y = s.y + (t < 0 ? 0.03 : -t);
+        const u = off + (r() - 0.5) * 0.09;
+        const p = [s.x + tx * u + s.nx * out, y, s.z + tz * u + s.nz * out];
+        const w = 0.028 + r() * 0.028, lean = (r() - 0.5) * 0.16, lift = 0.02 + r() * 0.07;
+        const q = (side, down, fwd) => [p[0] + tx * side + s.nx * fwd, p[1] - down, p[2] + tz * side + s.nz * fwd];
+        c.setHSL(0.2 + r() * 0.09, 0.6 + r() * 0.2, 0.035 + r() * 0.08);
+        const tip = q(lean, 0.12 + r() * 0.07, lift);
+        tri(p, q(-w, 0.05, lift * 0.6), tip);
+        tri(p, tip, q(w, 0.05, lift * 0.6));
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85 }));
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
 export function buildTemple(scene, stone, colliders) {
-  const parts = [], dark = [];
+  const parts = [], dark = [], carved = [];
   const r = rng(23);
   // kvádr daný středem a rozměry, UV po 2 m jako u ostatního kamene
   const box = (w, h, d, x, y, z, list = parts) => {
@@ -43,8 +79,63 @@ export function buildTemple(scene, stone, colliders) {
   for (let i = 0; i < TIERS; i++) {
     const w = (HALF_W - i) * 2, d = (HALF_D - i) * 2, y = i * TIER_H;
     box(w - 0.24, TIER_H - 0.26, d - 0.24, 0, y + (TIER_H - 0.26) / 2, CZ);
-    box(w, 0.26, d, 0, y + TIER_H - 0.13, CZ);               // římsa
+    box(w - 0.4, 0.26, d - 0.4, 0, y + TIER_H - 0.13, CZ);   // deska římsy
     box(w - 0.08, 0.18, d - 0.08, 0, y + 0.09, CZ);          // sokl
+  }
+
+  // Čtyři stěny stupně: at(u, v) převede polohu podél stěny a vysunutí od středu na [x, z].
+  const sides = (hw, hd) => [
+    { len: hw, front: true, at: (u, v) => [u, CZ + hd + v], size: (a, b) => [a, b] },
+    { len: hw, at: (u, v) => [u, CZ - hd - v], size: (a, b) => [a, b] },
+    { len: hd, at: (u, v) => [hw + v, CZ + u], size: (a, b) => [b, a] },
+    { len: hd, at: (u, v) => [-hw - v, CZ + u], size: (a, b) => [b, a] },
+  ];
+  const vines = [];
+  for (let i = 0; i < TIERS; i++) {
+    const y = i * TIER_H;
+    for (const side of sides(HALF_W - i, HALF_D - i)) {
+      // blok kvádru na stěně: u podél, v od líce stupně (záporné = dovnitř)
+      const put = (u, yy, v, a, h, b, list) => {
+        const [x, z] = side.at(u, v), [w, d] = side.size(a, b);
+        box(w, h, d, x, yy, z, list);
+      };
+      // rozpadlá římsa: kameny různé délky, výšky a vysunutí, občas vylomený
+      for (let u = -side.len; u < side.len - 0.05;) {
+        const a = Math.min(0.35 + r() * 0.55, side.len - u);
+        const broken = r() < 0.14;
+        const h = broken ? 0.09 + r() * 0.08 : 0.22 + r() * 0.07;
+        const out = broken ? -0.13 : -0.04 + r() * 0.09;
+        // horní plocha těsně pod podlahou, aby neblikala s deskou
+        put(u + a / 2, y + TIER_H - 0.006 - r() * 0.025 - h / 2 - (broken ? 0.1 : 0), out - 0.16, a - 0.025, h, 0.32);
+        // porost přepadávající přes hranu
+        if (r() < 0.3 && !(side.front && Math.abs(u) < STAIR_HALF + 0.9)) {
+          const [x, z] = side.at(u + a / 2, 0.08), [nx, nz] = side.at(u + a / 2, 1.08);
+          vines.push({ x, z, y: y + TIER_H, nx: nx - x, nz: nz - z });
+        }
+        u += a;
+      }
+      // reliéfní vlys: rámované panely střídavě s maskou a stupňovitým meandrem
+      const n = Math.floor((side.len * 2 - 0.4) / 1.25);
+      for (let k = 0; k < n; k++) {
+        const u = (k - (n - 1) / 2) * 1.25, mid = y + 0.56;
+        if (side.front && Math.abs(u) < STAIR_HALF + 1.0) continue;
+        if (r() < 0.1) continue;   // opadaný panel
+        const rel = (du, dy, a, h, deep = 0.1) => put(u + du, mid + dy, -0.12 + deep / 2 - 0.01, a, h, deep, carved);
+        rel(0, 0.31, 1.05, 0.07, 0.13); rel(0, -0.31, 1.05, 0.07, 0.13);
+        rel(-0.49, 0, 0.07, 0.55, 0.13); rel(0.49, 0, 0.07, 0.55, 0.13);
+        if ((k + i) % 2) {
+          for (const s of [-1, 1]) {
+            rel(s * 0.19, 0.1, 0.22, 0.13); rel(s * 0.19, 0.1, 0.08, 0.06, 0.16);   // oči
+            rel(s * 0.37, 0, 0.09, 0.4, 0.08);                                       // ušní cívky
+          }
+          rel(0, 0, 0.1, 0.26, 0.17); rel(0, -0.18, 0.42, 0.07, 0.13); rel(0, 0.22, 0.6, 0.05);
+        } else {
+          const m = r() < 0.5 ? -1 : 1;
+          for (let s = 0; s < 3; s++) rel(m * (-0.31 + s * 0.17), -0.2 + s * 0.065, 0.17, 0.1 + s * 0.13);
+          rel(m * 0.18, 0.19, 0.46, 0.09); rel(m * 0.36, 0, 0.1, 0.36); rel(m * 0.24, -0.15, 0.26, 0.08);
+        }
+      }
+    }
   }
   // schodiště a jeho zábradlí
   for (let i = 0; i < STEPS; i++) {
@@ -91,6 +182,17 @@ export function buildTemple(scene, stone, colliders) {
   scene.add(mesh);
   const inner = new THREE.Mesh(mergeGeometries(dark), new THREE.MeshStandardMaterial({ color: 0x171310, roughness: 1 }));
   scene.add(inner);
+
+  // tesaný kámen: stejná textura ve větším měřítku, aby spáry nepřebily tvar reliéfu
+  const reliefGeo = mergeGeometries(carved);
+  const ruv = reliefGeo.attributes.uv;
+  for (let i = 0; i < ruv.count; i++) ruv.setXY(i, ruv.getX(i) * 0.45, ruv.getY(i) * 0.45);
+  const reliefMat = stone.clone();
+  reliefMat.color.multiplyScalar(1.25);
+  const relief = new THREE.Mesh(reliefGeo, reliefMat);
+  relief.castShadow = relief.receiveShadow = true;
+  scene.add(relief);
+  scene.add(buildVines(vines, r));
 
   // pochodně u paty schodiště a mezi vchody
   const torches = [];

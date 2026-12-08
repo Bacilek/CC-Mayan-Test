@@ -44,3 +44,10 @@ Tokeny a časy jsou v `STATS.md`.
 - **Nešlo:** nehty a vrásky chybí, předloktí je dál hladký válec.
 - **Zásek:** první běh kontroly ukázal 1 FPS a nedokončený výstup na chrám; opakovaný běh se stejným kódem dal 60 FPS. Pravděpodobně přiškrcené okno prohlížeče (neověřeno).
 - **Dál:** detaily chrámu, popředí, pochodně u svatyně, listy.
+
+## C8 – detaily chrámu (2026-12-09)
+- **Cíl:** chrám nemá být z hladkých kvádrů: reliéfy na stupních, rozpadlé hrany říms, porost visící z ochozů (kolo 12).
+- **Šlo:** vše tři v `src/temple.js`; výška podlahy beze změny, výstup na vrchol funguje, 60 FPS, bez chyb.
+- **Nešlo:** z dálky (od paty) jsou reliéfy málo čitelné; svatyně beze změny.
+- **Zásek:** první verze listů vypadala jako světlé kosočtverce, pomohlo ztmavit a zúžit.
+- **Dál:** pochodně u svatyně, popředí, listy.

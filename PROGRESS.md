@@ -16,6 +16,7 @@ interní rozlišení 80 %. FPS je omezené vsync na 60, rezerva výkonu proto ne
 | 9 | Předloktí zakrývá obraz, chrám tmavý a zamechovaný | paže jako samostatný díl k pevnému lokti, vlastní světlejší textura chrámu | 60; při sekání 59,8, nejhorší snímek 33 ms | 83–216 | 189–628 tis. |
 | 10 | Celý obraz tmavý | expozice 1,18, silnější rozptýlené světlo | 60; při sekání 59,9, nejhorší snímek 18 ms | 83–216 | 189–628 tis. |
 | 11 | Ruka z kapslí („párky“) | souvislá síť z hladce spojeného pole (`src/hand.js`), klouby a rýhy ve vrcholových barvách | 60; při sekání 59,8, nejhorší snímek 33 ms | 65–198 | 213–652 tis. |
+| 12 | Chrám z hladkých kvádrů | rozpadlé římsy z jednotlivých kamenů, reliéfní vlys (masky a meandry), šlahouny přes hrany; nové stanoviště `12-reliefy` | 60; při sekání 59,9, nejhorší snímek 17 ms | 68–201 | 279–718 tis. |
 
 Commit po každém kole jsem u kol 1–5 **nedodržel**, jsou v jednom společném. Od dalšího kola commit po každém.
 
@@ -25,7 +26,7 @@ Kola 1–5 se měřila v okně 1920×1080, od kola 6 v rozměrech notebooku (153
 - Ruka je souvislá, ale bez nehtů a vrásek; předloktí je hladký válec.
 - Pochodně u svatyně zblízka přepalují kámen.
 - Popředí je jednolitě zelené, málo hloubky.
-- Chrám je z hladkých kvádrů: chybí reliéfy, rozpad hran a výraznější porost na ochozech.
+- Reliéfy chrámu jsou z hranatých kvádrů s roztaženou texturou; svatyně a hrany schodiště zůstaly hladké.
 - Třetí bariéra působí jako řada tyček.
 - Listy jsou hladké hranaté plochy; stromy zblízka prozradí zkřížené karty.
 - Mlha je analytická výšková se statickými chomáči, bez světelných paprsků.
