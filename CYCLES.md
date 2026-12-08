@@ -1,6 +1,13 @@
 # Deník cyklů
 Tokeny a časy jsou v `STATS.md`.
 
+## C13 – les z vrcholu chrámu (2026-12-09)
+- **Cíl:** z vrcholu nemají být vidět holé tyče s trsy nad hlínou: souvislý koberec korun a pásy mlhy podle ref/temple.png (kolo 17).
+- **Šlo:** kulaté koruny, střední patro lesa, pásy páry z výšky; 60 FPS, bez chyb, výstup na chrám funguje.
+- **Nešlo:** kmeny a hlína kolem hratelné plochy jsou dál vidět.
+- **Zásek:** první verze mlhy byla sotva znát, zesílena a kolo 17 zopakováno.
+- **Dál:** úlomky při seku, pravidelné kmeny a bariéry.
+
 ## C12 – vnitřek svatyně (2026-12-09)
 - **Cíl:** ve vchodech svatyně nemá být plochá tmavá deska nad holou zdí: kamenný překlad, ustupující klenba, na zadní stěně reliéf s oltářem a světlem (kolo 16).
 - **Šlo:** vše v `src/temple.js`; vchody ukazují klenbu, masku, oltář a dvě pochodně; 60 FPS, bez chyb, výstup na vrchol funguje (zastaví se o oltář).

@@ -31,5 +31,10 @@ export function installFog() {
     float fogSun = pow(max(dot(fogRay / fogDist, ${v3(SUN_DIR)}), 0.0), 5.0);
     vec3 fogTint = mix(fogColor, vec3(0.62, 0.27, 0.07), fogSun);
     gl_FragColor.rgb = mix(gl_FragColor.rgb, fogTint, clamp(fogAmount, 0.0, 0.93));
+    // pásy páry v korunách, jen při pohledu z výšky (od země by zamlžily porost)
+    float mistHigh = smoothstep(4.0, 9.0, cameraPosition.y);
+    float mistWave = sin(vFogWorld.x * 0.09 + sin(vFogWorld.z * 0.11) * 2.5) + sin(length(vFogWorld.xz - vec2(0.0, -14.0)) * 0.23 + vFogWorld.x * 0.05);
+    float mist = mistHigh * smoothstep(-0.4, 1.2, mistWave) * smoothstep(16.0, 34.0, fogDist) * (1.0 - smoothstep(3.0, 10.0, vFogWorld.y));
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(vec3(0.52, 0.30, 0.19), vec3(0.85, 0.45, 0.18), fogSun), 0.82 * mist);
   #endif`;
 }

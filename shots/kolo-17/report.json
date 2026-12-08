@@ -1,0 +1,93 @@
+{
+  "gpu": "ANGLE (AMD, AMD Radeon(TM) 680M (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "software": false,
+  "spots": {
+    "1-start": {
+      "fps": 59.97600959616145,
+      "calls": 205,
+      "triangles": 818810,
+      "scale": "80"
+    },
+    "2-bariera": {
+      "fps": 59.91611743559029,
+      "calls": 205,
+      "triangles": 818810,
+      "scale": "80"
+    },
+    "3-pochoden": {
+      "fps": 59.9161174355903,
+      "calls": 171,
+      "triangles": 818130,
+      "scale": "80"
+    },
+    "4-kamen": {
+      "fps": 59.9161174355901,
+      "calls": 175,
+      "triangles": 818234,
+      "scale": "80"
+    },
+    "5-prehled": {
+      "fps": 59.91611743559009,
+      "calls": 202,
+      "triangles": 818774,
+      "scale": "80"
+    },
+    "8-cesta": {
+      "fps": 59.91611743559053,
+      "calls": 159,
+      "triangles": 746202,
+      "scale": "80"
+    },
+    "9-pata": {
+      "fps": 59.91611743559053,
+      "calls": 138,
+      "triangles": 610682,
+      "scale": "80"
+    },
+    "10-vrchol": {
+      "fps": 59.9161174355901,
+      "calls": 72,
+      "triangles": 314576,
+      "scale": "80"
+    },
+    "11-vyhled": {
+      "fps": 59.91611743559053,
+      "calls": 162,
+      "triangles": 749754,
+      "scale": "80"
+    },
+    "12-reliefy": {
+      "fps": 59.916117435589626,
+      "calls": 118,
+      "triangles": 470324,
+      "scale": "80"
+    }
+  },
+  "chop": {
+    "z": -29.312501400000222,
+    "hits": 567,
+    "blockedAtZ": 1.8674694999999986,
+    "avgFps": 59.842988227498026,
+    "p99ms": 16.900000000001455,
+    "maxMs": 33.400000000001455
+  },
+  "climb": {
+    "z": -31.1,
+    "y": 7.2
+  },
+  "canvas": {
+    "css": [
+      1536,
+      790
+    ],
+    "window": [
+      1536,
+      790
+    ],
+    "render": [
+      1228,
+      632
+    ]
+  },
+  "errors": []
+}

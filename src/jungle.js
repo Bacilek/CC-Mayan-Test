@@ -33,10 +33,16 @@ function clumpTexture(frond) {
       }
     }
   } else {
-    for (let i = 0; i < 420; i++) {
-      const a = r() * 6.283, d = Math.sqrt(r()) * 96;
-      const y = 128 + Math.sin(a) * d * 0.8;
-      leaf(128 + Math.cos(a) * d, y, 20 + r() * 22, 5 + r() * 6, a + (r() - 0.5) * 1.6, 12 + (1 - y / 256) * 30 + r() * 9);
+    // koruna z několika kulatých trsů: hrbolatý obrys místo paprsků jako u palmy
+    const puffs = [[128, 128, 62], [78, 142, 46], [180, 140, 46], [102, 86, 44], [160, 90, 42], [128, 170, 44]];
+    for (const [px, py, pr] of puffs) {
+      for (let i = 0; i < pr * 3.2; i++) {
+        const a = r() * 6.283, d = Math.sqrt(r()) * pr * 0.85;
+        const x = px + Math.cos(a) * d, y = py + Math.sin(a) * d;
+        // spodek každého trsu tmavší, vršek světlejší
+        const l = 13 + (1 - y / 256) * 20 + Math.max(0, (py - y) / pr) * 15 + r() * 8;
+        leaf(x, y, 12 + r() * 13, 5 + r() * 4, r() * 6.283, l);
+      }
     }
   }
   const t = new THREE.CanvasTexture(cv);
@@ -102,6 +108,11 @@ export function buildJungle(scene, trunkMat, colliders, ledges) {
     // popínavé listí po kmeni a podrost u paty
     put(clumps, x, h * (0.3 + r() * 0.3), z, 1.0 + r(), 1.6 + r() * 1.5, 0.7);
     put(r() < 0.5 ? fronds : clumps, x + r() - 0.5, -0.2, z + r() - 0.5, 2.2 + r(), 1.4 + r(), 0.7);
+    // spodní větve: zkrátí viditelný holý kmen
+    for (let i = 0; i < 3; i++) {
+      const a = i * 2.1 + r() * 1.5, s = crown * (0.5 + r() * 0.25);
+      put(clumps, x + Math.cos(a) * s * 0.3, h * (0.42 + i * 0.12) - s * 0.35, z + Math.sin(a) * s * 0.3, s, s * 0.75, 0.65);
+    }
     for (let i = 0; i < 7; i++) {
       const a = i * 1.05 + r(), d = i === 0 ? 0 : crown * (0.35 + r() * 0.3);
       const s = crown * (0.85 + r() * 0.5);
@@ -143,6 +154,13 @@ export function buildJungle(scene, trunkMat, colliders, ledges) {
     const a = r() * 6.283, d = 36 + r() * 30;
     const s = 4 + r() * 4;
     put(clumps, Math.cos(a) * d, r() * 2 - 0.5, Math.sin(a) * d - 14, s * 1.4, s, 0.7);
+  }
+  // střední patro mezi kmeny: zakryje hlínu a tyče při pohledu shora
+  for (let i = 0; i < 1500; i++) {
+    const x = -36 + r() * 72, z = -64 + r() * 84;
+    if (!outside(x, z, 2.5)) continue;
+    const s = 2.6 + r() * 2.6;
+    put(clumps, x, -0.4 + r() * r() * 2.2, z, s * 1.35, s, 0.6 + r() * 0.45);
   }
   // porost zakořeněný na ochozech pyramidy
   for (const p of ledges) {
