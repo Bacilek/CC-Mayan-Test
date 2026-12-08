@@ -1,0 +1,20 @@
+# Deník cyklů
+Tokeny a časy jsou v `STATS.md`.
+
+## C1 – založení repa (2026-12-08)
+- **Cíl:** git, veřejné repo, přečíst zadání.
+- **Šlo:** repo, `.gitignore` chránící obrázky a údaje o PC.
+- **Nešlo / zásek:** `./ref` byla prázdná, podle zadání stop.
+
+## C2 – testovací úsek se sekáním (2026-12-08)
+- **Cíl:** plán, 10×10 m se sekáním a světlem, 60 FPS.
+- **Šlo:** 60 FPS na 680M, zásah podle dráhy čepele, 5 kol kontroly, push.
+- **Nešlo:** ruka a listy vypadají uměle; commit po každém kole nedodržen.
+- **Zásek:** průchod prosekaným místem (kola 1–3). Příčina: listí po stranách a pod očima čepel nezasáhne. Pomohl až výpis konkrétních blokujících prvků, ne ladění prahů.
+- **Drobnosti:** chybí Python; screenshot uprostřed měření zkreslil FPS.
+
+## C3 – okno na notebooku a hospodaření s kontextem (2026-12-08)
+- **Cíl:** okno podle displeje notebooku, `CLAUDE.md`, deník cyklů.
+- **Šlo:** ověřeno 1536×790, 60 FPS; přehledová dlaždice screenshotů místo sedmi velkých.
+- **Nešlo / zjištění:** dřívější údaj 1920×1080 patřil externímu monitoru. `/clear` ani `/compact` agent sám spustit nemůže.
+- **Dál:** `/clear`, vyzkoušet sekání, napsat zpětnou vazbu.

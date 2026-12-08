@@ -14,7 +14,7 @@ Doinstaluje závislosti a otevře hru v prohlížeči. Klikni do okna.
 
 ## Ovládání
 WASD pohyb · myš rozhled · levé tlačítko sek (držením opakovaně) · Shift běh ·
-R obnoví porost · F1 ladicí výpis · Esc uvolní myš
+F celá obrazovka · R obnoví porost · F1 ladicí výpis · Esc uvolní myš
 
 ## Ladění
 Vše v [`src/config.js`](src/config.js): `CHOP` (rychlost, dosah, odpor, úlomky), `PLAYER` (kolize), `GFX` (rozlišení, bloom, stíny).

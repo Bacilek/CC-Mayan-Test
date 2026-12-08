@@ -9,10 +9,11 @@ Subagenti nebyli použiti.
 | Zadání | Čas práce (min) | Kola agenta (volání modelu) | Volání nástrojů | Vstup | Zápis do cache | Čtení z cache | Výstup |
 |---|---|---|---|---|---|---|---|
 | 1 | 0.5 | 5 | 7 | 10 | 26 352 | 213 001 | 2 010 |
-| 2 | 10.7 | 15 | 45 | 32 | 89 037 | 1 444 535 | 53 532 |
-| **celkem** | 11.2 | 20 | 52 | 42 | 115 389 | 1 657 536 | 55 542 |
+| 2 | 10.9 | 16 | 46 | 34 | 97 060 | 1 583 960 | 53 689 |
+| 3 | 1.4 | 4 | 4 | 10 | 9 760 | 600 128 | 5 207 |
+| **celkem** | 12.8 | 25 | 57 | 54 | 133 172 | 2 397 089 | 60 906 |
 
-Aktualizováno 2026-12-08T22:53 UTC.
+Aktualizováno 2026-12-08T22:55 UTC.
 <!-- auto:end -->
 
 ## Doby buildu

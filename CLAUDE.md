@@ -1,0 +1,31 @@
+# CC-Mayan-Test
+Three.js (r0.187) + Vite, first-person chrám v džungli. Zadání: `task.md`. S uživatelem česky.
+
+## Stav
+Hotový testovací úsek 10×10 m. **Čeká se na zpětnou vazbu k sekání; krok 4 (džungle, chrám) bez schválení nezačínat.**
+
+## Mapa kódu
+- `src/config.js` všechny ladicí parametry
+- `src/main.js` renderer, ovládání, kolize, smyčka, HUD, `window.game` pro testy
+- `src/vegetation.js` porost (instance), pahýly, padání, hustota pro kolize
+- `src/machete.js` model, pózy seků, zásah v prostoru obrazovky
+- `src/environment.js` obloha, světla, kámen, stromy · `src/textures.js` procedurální textury · `src/torches.js` oheň
+
+## Příkazy
+`npm start` hra · `npm run shots -- N` kontrolní kolo · `npm run stats` statistika
+
+## Pravidla
+- Priorita: plynulost na Radeon 680M, displej 1536×790 CSS při 125 %.
+- API ověřovat v `node_modules/three` (`THREE.Clock` a `PCFSoftShadowMap` už nepoužívat).
+- `ref/` a PNG v kořeni nikdy do gitu (repo je veřejné).
+- Po každém kontrolním kole: zápis do `PROGRESS.md`, commit, push.
+- Na stroji není Python; skripty psát v Node.
+
+## Šetření tokeny
+- Screenshoty číst jen přes `shots/kolo-N/prehled.jpg`, jednotlivé jen při podezření.
+- Nečíst celé soubory, když stačí Grep nebo část. Výstupy příkazů zkracovat.
+- Dlouhé hodnoty a historie patří do `PROGRESS.md` / `CYCLES.md`, ne sem. Tento soubor držet krátký.
+- Na konci cyklu s hotovým zápisem doporučit uživateli `/clear`.
+
+## Cykly
+Cyklus = jeden ucelený úsek práce s jedním cílem. Na začátku zapsat cíl do `CYCLES.md`, na konci: co šlo, co nešlo, kde se zaseklo, co dál.

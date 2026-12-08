@@ -82,6 +82,10 @@ document.addEventListener('mouseup', (e) => { if (e.button === 0) mouseDown = fa
 addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (e.code === 'KeyR') veg.reset();
+  if (e.code === 'KeyF') {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }
   if (e.code === 'F1') { e.preventDefault(); debug = !debug; }
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; });

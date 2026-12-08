@@ -10,8 +10,11 @@ interní rozlišení 80 %. FPS je omezené vsync na 60, rezerva výkonu proto ne
 | 3 | Zblízka hráče drží nízké listí, kam čepel nedosáhne | listí pod 0,9 m neblokuje | 60 | 97–128 | 621–622 tis. |
 | 4 | Průchod funguje; porost a mačeta příliš tmavé | silnější rozptýlené světlo, méně kovová čepel | 60; při sekání průměr 59,8, nejhorší snímek 34 ms | 97–128 | 621–622 tis. |
 | 5 | Ruka vypadá jako párky, listy jsou ploché a hranaté | zatím neopraveno | 60; při sekání průměr 59,7, nejhorší snímek 33 ms | 97–128 | 621–622 tis. |
+| 6 | Testovací okno větší než displej notebooku | viewport 1536×790 při 125 %, klávesa F; vzhled beze změny | 60; při sekání 59,9, nejhorší snímek 18 ms | 97–128 | 621–622 tis. |
 
 Commit po každém kole jsem u kol 1–5 **nedodržel**, jsou v jednom společném. Od dalšího kola commit po každém.
+
+Kola 1–5 se měřila v okně 1920×1080, od kola 6 v rozměrech notebooku (1536×790, 125 %).
 
 ## Známé slabiny
 - Ruka je poskládaná z kapslí a vypadá uměle. Mačeta nemá odlesky okolí.

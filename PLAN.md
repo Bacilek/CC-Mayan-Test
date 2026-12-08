@@ -1,6 +1,6 @@
 # Plán
 
-Cílový stroj: AMD Radeon 680M (integrovaná), Ryzen 7 7735HS, 1920×1080, Chrome, 60 FPS.
+Cílový stroj: AMD Radeon 680M (integrovaná), Ryzen 7 7735HS, displej notebooku 1920×1200 při 125 % (logicky 1536×960), Chrome, 60 FPS.
 Přednost má plynulost na tomto stroji, potom vzhled.
 
 ## Kroky

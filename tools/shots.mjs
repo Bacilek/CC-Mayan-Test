@@ -2,7 +2,7 @@
 // Screenshoty z 5 stálých míst + FPS + test sekání a průchodu. Chrome v okně (GPU).
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 
 const round = process.argv[2] || '0';
 const out = `shots/kolo-${round}`;
@@ -11,7 +11,7 @@ mkdirSync(out, { recursive: true });
 const server = await createServer({ server: { port: 5199 }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch({ channel: 'chrome', headless: false, args: ['--window-position=0,0', '--disable-backgrounding-occluded-windows'] });
-const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: { width: 1536, height: 790 }, deviceScaleFactor: 1.25 });
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(e.message));
@@ -69,9 +69,16 @@ await page.waitForTimeout(500);
 await page.evaluate(() => window.game.machete.swing());
 await page.waitForTimeout(230);
 await page.screenshot({ path: `${out}/6-sek.jpg`, quality: 82 });
+report.canvas = await page.evaluate(() => { const c = document.querySelector('canvas'); return { css: [c.clientWidth, c.clientHeight], window: [innerWidth, innerHeight], render: [c.width, c.height] }; });
 report.errors = [...new Set(errors)].slice(0, 10);
 
 writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
+// přehledová dlaždice: jeden malý obrázek místo sedmi velkých (šetří tokeny při kontrole)
+const sheet = await browser.newPage({ viewport: { width: 1200, height: 100 } });
+const names = [...Object.keys(SPOTS), '6-sek', '7-po-seku'];
+await sheet.setContent('<body style="margin:0;display:grid;grid-template-columns:1fr 1fr;background:#000;color:#fff;font:14px sans-serif">' +
+  names.map((n) => `<figure style="margin:0;position:relative"><img style="width:100%;display:block" src="data:image/jpeg;base64,${readFileSync(`${out}/${n}.jpg`, 'base64')}"><figcaption style="position:absolute;right:4px;bottom:2px">${n}</figcaption></figure>`).join(''));
+await sheet.screenshot({ path: `${out}/prehled.jpg`, quality: 80, fullPage: true });
 await browser.close();
 await server.close();
