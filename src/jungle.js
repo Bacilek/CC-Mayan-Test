@@ -92,16 +92,20 @@ export function buildJungle(scene, trunkMat, colliders, ledges) {
   const put = (list, x, y, z, w, h, light = 1) => {
     // teplejší odstín na straně přivrácené ke slunci
     const warm = r() * 0.35;
-    list.push({ x, y, z, w, h, yaw: r() * 6.283, color: new THREE.Color((0.75 + warm) * light, (0.8 + r() * 0.25) * light, 0.6 * light) });
+    const l = light * (0.4 + r() * 0.4);
+    list.push({ x, y, z, w, h, yaw: r() * 6.283, color: new THREE.Color((0.7 + warm) * l, (0.65 + r() * 0.3) * l, 0.55 * l) });
   };
   const outside = (x, z, m) => x < WORLD.minX - m || x > WORLD.maxX + m || z < WORLD.minZ - m || z > WORLD.maxZ + m;
   const tree = (x, z, h) => {
     trunks.push({ x, z, h, w: 0.12 + h * 0.014 });
-    const crown = 1.6 + h * 0.2;
-    for (let i = 0; i < 6; i++) {
+    const crown = 2.0 + h * 0.26;
+    // popínavé listí po kmeni a podrost u paty
+    put(clumps, x, h * (0.3 + r() * 0.3), z, 1.0 + r(), 1.6 + r() * 1.5, 0.7);
+    put(r() < 0.5 ? fronds : clumps, x + r() - 0.5, -0.2, z + r() - 0.5, 2.2 + r(), 1.4 + r(), 0.7);
+    for (let i = 0; i < 7; i++) {
       const a = i * 1.05 + r(), d = i === 0 ? 0 : crown * (0.35 + r() * 0.3);
       const s = crown * (0.85 + r() * 0.5);
-      put(clumps, x + Math.cos(a) * d, h - s * 0.5 + (i === 0 ? 0.6 : r() * 0.8 - 0.4), z + Math.sin(a) * d, s, s * 0.8, 0.8 + r() * 0.3);
+      put(clumps, x + Math.cos(a) * d, h - s * 0.5 + (i === 0 ? 0.6 : r() * 2.4 - 1.7), z + Math.sin(a) * d, s, s * 0.8, 0.8 + r() * 0.3);
     }
   };
 
@@ -127,7 +131,7 @@ export function buildJungle(scene, trunkMat, colliders, ledges) {
   for (let i = 0; i < 520; i++) {
     const x = -34 + r() * 68, z = -62 + r() * 80;
     if (!outside(x, z, 1.5)) continue;
-    tree(x, z, 5 + r() * 6);
+    tree(x, z, 3.5 + r() * r() * 8);
   }
   // pár stromů uvnitř plochy mimo cestu
   for (const [x, z] of [[-9, -9], [10, -11], [-11.5, -18], [11.5, -21], [-11, -33], [11, -36], [-7.5, -13.5], [8, -6]]) {

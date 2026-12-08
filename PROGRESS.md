@@ -12,6 +12,7 @@ interní rozlišení 80 %. FPS je omezené vsync na 60, rezerva výkonu proto ne
 | 5 | Ruka vypadá jako párky, listy jsou ploché a hranaté | zatím neopraveno | 60; při sekání průměr 59,7, nejhorší snímek 33 ms | 97–128 | 621–622 tis. |
 | 6 | Testovací okno větší než displej notebooku | viewport 1536×790 při 125 %, klávesa F; vzhled beze změny | 60; při sekání 59,9, nejhorší snímek 18 ms | 97–128 | 621–622 tis. |
 | 7 | Krok 4: chrám a džungle; sek bez švihu, porost ve vzduchu (zpětná vazba) | stavba hotová, švih se šmouhou a svistem, liány na větvích. Zjištěno: stromy jako lízátka, černé průčelí, ruka zakrývá obraz | 60; při sekání 59,8, nejhorší snímek 50 ms | 83–216 | 183–622 tis. |
+| 8 | Stromy jako lízátka, černé průčelí chrámu | tmavší a nižší koruny, podrost, silnější výplňové světlo. Stromy pomohly, chrám málo; předloktí se zhoršilo | 60; při sekání 59,8, nejhorší snímek 33 ms | 83–216 | 189–628 tis. |
 
 Commit po každém kole jsem u kol 1–5 **nedodržel**, jsou v jednom společném. Od dalšího kola commit po každém.
 

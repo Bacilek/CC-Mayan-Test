@@ -24,6 +24,7 @@ const SWINGS = [
     pose(V(0.34, -0.34, -0.45), V(0.92, -0.30, -0.28), V(0, 0.9, -0.4)),
   ],
 ];
+for (const s of SWINGS) for (const p of s) { p.p.z -= 0.09; p.p.y -= 0.02; }
 const BLADE_FROM = 0.10, BLADE_TO = 0.62;
 
 function buildModel() {

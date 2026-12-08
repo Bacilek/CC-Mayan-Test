@@ -71,7 +71,7 @@ export function buildEnvironment(scene) {
   sun.shadow.normalBias = 0.025;
   scene.add(sun, sun.target);
   // chladná výplň zezadu, aby stíny nebyly černé
-  const fill = new THREE.DirectionalLight(0x7f9cc0, 1.4);
+  const fill = new THREE.DirectionalLight(0x93a8c8, 2.1);
   fill.position.set(-4, 6, 8);
   scene.add(fill);
 
@@ -117,7 +117,10 @@ export function buildEnvironment(scene) {
     colliders.push({ x: s * 3.9, z, r: 0.45 });
   }
 
-  const temple = buildTemple(scene, stone, colliders);
+  // světlejší vápenec, aby chrám vystoupil z džungle
+  const limestone = stone.clone();
+  limestone.color.setRGB(1.9, 1.75, 1.55);
+  const temple = buildTemple(scene, limestone, colliders);
   torches.push(...temple.torches);
 
   const bark = barkTextures();
