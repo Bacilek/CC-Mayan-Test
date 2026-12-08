@@ -68,7 +68,7 @@ function bake(size, pixelFn, normalStrength) {
 }
 
 // Kamenné kvádry se spárami, zvětráním, prasklinami a mechem (opakuje se po 2 m)
-export function stoneTextures(size = 512) {
+export function stoneTextures(size = 512, mossFrom = 0.46) {
   const rows = 5;
   const r = rng(7);
   const layout = Array.from({ length: rows }, () => {
@@ -91,7 +91,7 @@ export function stoneTextures(size = 512) {
     const grain = fbm(u, v, 32, 4);
     const weather = fbm(u + 0.37, v + 0.11, 4, 5);
     const crack = 1 - smooth(0.0, 0.018, Math.abs(fbm(u + 0.7, v + 0.3, 6, 5) - 0.5));
-    const moss = smooth(0.46, 0.62, fbm(u + 0.21, v + 0.83, 5, 6) + joint * 0.12);
+    const moss = smooth(mossFrom, mossFrom + 0.16, fbm(u + 0.21, v + 0.83, 5, 6) + joint * 0.12);
     const stain = smooth(0.5, 0.75, fbm(u * 1, v + 0.5, 10, 4));
     const base = 62 + block * 45 + (grain - 0.5) * 70 + (weather - 0.5) * 80;
     let cr = base * 1.08, cg = base * 0.99, cb = base * 0.86;

@@ -80,13 +80,24 @@ function buildModel() {
   capsule(V(0.024, -0.03, -0.012), V(0.004, 0.035, -0.027), 0.014);
   capsule(V(0.004, 0.035, -0.027), V(-0.016, 0.058, -0.016), 0.0115);
   capsule(V(0.020, -0.004, -0.014), V(0.030, -0.07, -0.004), 0.032);
-  capsule(V(0.030, -0.07, -0.004), V(0.10, -0.20, 0.05), 0.033);
-  capsule(V(0.10, -0.20, 0.05), V(0.26, -0.40, 0.16), 0.048);
-  capsule(V(0.17, -0.285, 0.092), V(0.29, -0.44, 0.185), 0.055, new THREE.MeshStandardMaterial({ color: 0x4a4430, roughness: 0.95 }));
   return g;
 }
 
 const ease = (t) => t * t * (3 - 2 * t);
+
+// Předloktí zvlášť: vede od zápěstí k lokti, který zůstává pod okrajem obrazu,
+// takže se při seku nikdy neotočí proti oku.
+const WRIST = V(0.030, -0.07, -0.004), ELBOW = V(0.46, -0.62, -0.30);
+function buildArm() {
+  const arm = new THREE.Group();
+  const part = (r0, r1, from, to, color, roughness) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, to - from, 12).translate(0, (from + to) / 2, 0), new THREE.MeshStandardMaterial({ color, roughness }));
+    arm.add(m);
+  };
+  part(0.031, 0.046, 0, 0.62, 0x8c7060, 0.8);    // délka 1 = zápěstí → loket
+  part(0.052, 0.058, 0.52, 1.1, 0x4a4430, 0.95); // rukáv
+  return arm;
+}
 const TRAIL = 14;
 
 // Šmouha za čepelí: pás z posledních poloh, slábne ke konci
@@ -115,6 +126,8 @@ export class Machete {
     this.model.position.copy(IDLE.p);
     this.model.quaternion.copy(IDLE.q);
     camera.add(this.model);
+    this.arm = buildArm();
+    camera.add(this.arm);
     this.camera = camera;
     this.phase = 'idle';
     this.t = 0;
@@ -154,6 +167,14 @@ export class Machete {
     out[1].set(0, BLADE_TO, 0).applyMatrix4(this.model.matrix);
   }
 
+  updateArm() {
+    this.model.updateMatrix();
+    const wrist = this.arm.position.copy(WRIST).applyMatrix4(this.model.matrix);
+    const dir = ELBOW.clone().sub(wrist);
+    this.arm.scale.y = dir.length();
+    this.arm.quaternion.setFromUnitVectors(V(0, 1, 0), dir.normalize());
+  }
+
   updateTrail(dt) {
     if (this.phase !== 'swing') this.history.splice(Math.max(0, this.history.length - Math.ceil(dt * 120)));
     const { position, color } = this.trail.geometry.attributes;
@@ -172,7 +193,12 @@ export class Machete {
   }
 
   update(dt, moving) {
+    this.animate(dt, moving);
+    this.updateArm();
     this.updateTrail(dt);
+  }
+
+  animate(dt, moving) {
     if (this.phase === 'idle') {
       this.bob += dt * (moving ? 9 : 1.6);
       const a = moving ? 0.012 : 0.003;

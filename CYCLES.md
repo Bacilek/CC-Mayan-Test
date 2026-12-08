@@ -23,3 +23,11 @@ Tokeny a časy jsou v `STATS.md`.
 - **Cíl:** sek se švihem a menším odporem; žádný porost bez opory nebo uvnitř kamene.
 - **Zpětná vazba:** zásah sedí, sek plynulý, ale nepůsobí jako švih a při mnoha zásazích trvá moc dlouho.
 - **Od teď:** uživatel chce minimum vstupů, brána před krokem 4 zrušena.
+- **Šlo:** švih (prudký start, šmouha, svist, náklon), odpor nejvýš ~1,4×, liány na větvích, nic v kameni.
+
+## C5 – džungle a chrám (2026-12-09)
+- **Cíl:** krok 4 zadání, vlastní kontrola bez uživatele.
+- **Šlo:** pyramida se schodištěm a svatyní (dá se vylézt), okolní les, hory, výšková mlha, 60 FPS (kola 7–9).
+- **Nešlo:** ruka, tmavý obraz, jednoduchá geometrie chrámu.
+- **Zásek:** předloktí před okem; posun póz nepomohl, pomohlo oddělit paži od mačety.
+- **Dál:** světlo a expozice, detaily chrámu, listy, ruka.

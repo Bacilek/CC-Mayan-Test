@@ -118,8 +118,8 @@ export function buildEnvironment(scene) {
   }
 
   // světlejší vápenec, aby chrám vystoupil z džungle
-  const limestone = stone.clone();
-  limestone.color.setRGB(1.9, 1.75, 1.55);
+  const limestone = new THREE.MeshStandardMaterial({ ...stoneTextures(512, 0.57), normalScale: new THREE.Vector2(1.2, 1.2) });
+  limestone.color.setRGB(2.6, 2.5, 2.35);
   const temple = buildTemple(scene, limestone, colliders);
   torches.push(...temple.torches);
 
