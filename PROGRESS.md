@@ -18,6 +18,7 @@ interní rozlišení 80 %. FPS je omezené vsync na 60, rezerva výkonu proto ne
 | 11 | Ruka z kapslí („párky“) | souvislá síť z hladce spojeného pole (`src/hand.js`), klouby a rýhy ve vrcholových barvách | 60; při sekání 59,8, nejhorší snímek 33 ms | 65–198 | 213–652 tis. |
 | 12 | Chrám z hladkých kvádrů | rozpadlé římsy z jednotlivých kamenů, reliéfní vlys (masky a meandry), šlahouny přes hrany; nové stanoviště `12-reliefy` | 60; při sekání 59,9, nejhorší snímek 17 ms | 68–201 | 279–718 tis. |
 | 13 | Popředí jednolitě zelené, bez hloubky | porost u země tmavší, vršky světlejší, čtyři odstíny listů (`FOLIAGE` v configu); prosvítání v barvě listu | 60; při sekání 59,8, nejhorší snímek 33 ms | 68–201 | 279–718 tis. |
+| 14 | Listy jako hladké hranaté plochy | oblý obrys se špičkou, zvlněný okraj, normálová mapa žilnatiny; první běh byl pruhovaný, žíly zeslabeny | 60; při sekání 59,9, nejhorší snímek 18 ms | 68–201 | 298–802 tis. |
 
 Commit po každém kole jsem u kol 1–5 **nedodržel**, jsou v jednom společném. Od dalšího kola commit po každém.
 
@@ -30,7 +31,7 @@ Kola 1–5 se měřila v okně 1920×1080, od kola 6 v rozměrech notebooku (153
 - Test sekání v `tools/shots.mjs` má velký rozptyl dosažené vzdálenosti mezi běhy; občas běh spadne na 1 FPS a je nutné ho opakovat.
 - Reliéfy chrámu jsou z hranatých kvádrů s roztaženou texturou; svatyně a hrany schodiště zůstaly hladké.
 - Třetí bariéra působí jako řada tyček.
-- Listy jsou hladké hranaté plochy; stromy zblízka prozradí zkřížené karty.
+- Listy zblízka mají pořád rovné úseky obrysu a pravidelnou žilnatinu; stromy prozradí zkřížené karty.
 - Mlha je analytická výšková se statickými chomáči, bez světelných paprsků.
 - Pochodně nevrhají stíny.
 - Nový švih jsem ověřil jen skriptem a snímkem; pocit v ruce automaticky ověřit nejde.

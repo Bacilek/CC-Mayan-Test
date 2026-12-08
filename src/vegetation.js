@@ -43,13 +43,15 @@ export function addSway(material, weight, amp = 0.045, depth = false) {
 }
 
 // List podél +Y (délka 1), prohnutý a zlomený podél střední žíly
-function leafGeometry(widthAt, segs = 7) {
+function leafGeometry(widthAt, segs = 8) {
   const pos = [], uv = [], idx = [];
   for (let i = 0; i <= segs; i++) {
     const t = i / segs, w = widthAt(t) * 0.5;
     const bend = -0.28 * t * t;
     for (const s of [-1, 0, 1]) {
-      pos.push(s * w, t, bend + Math.abs(s) * w * 0.35);
+      // zvlněný okraj; každá strana v jiné fázi, ať list není souměrný
+      const ripple = s ? Math.sin(t * 11 + s * 1.3) * w * 0.16 : 0;
+      pos.push(s * w, t, bend + Math.abs(s) * w * 0.35 + ripple);
       uv.push(0.5 + s * 0.5 * Math.min(1, widthAt(t) * 2.5), t);
     }
   }
@@ -65,13 +67,16 @@ function leafGeometry(widthAt, segs = 7) {
   return g;
 }
 
+// Obrys: oblá ramena u řapíku (base < 1) a protažená špička (tip > 1)
+const outline = (max, base, tip) => (t) => max * Math.pow(Math.sin(Math.PI * Math.pow(t, base)), tip) + 0.015 * (1 - t);
+
 const KINDS = [
   // široký list (monstera / filodendron)
-  { width: 0.62, geo: () => leafGeometry((t) => 0.62 * Math.pow(Math.sin(Math.PI * Math.min(0.98, t * 0.9 + 0.06)), 0.8) * (1 - 0.25 * t)) },
+  { width: 0.62, geo: () => leafGeometry(outline(0.62, 0.68, 0.9)) },
   // dlouhý úzký list (palma / kapradina)
-  { width: 0.17, geo: () => leafGeometry((t) => 0.17 * Math.sin(Math.PI * (t * 0.94 + 0.03)) * (1 + 0.35 * Math.sin(t * 38))) },
+  { width: 0.17, geo: () => leafGeometry(outline(0.17, 0.8, 1.1)) },
   // oválný malý list (keř / liána)
-  { width: 0.5, geo: () => leafGeometry((t) => 0.5 * Math.sin(Math.PI * (t * 0.96 + 0.02)), 5) },
+  { width: 0.5, geo: () => leafGeometry(outline(0.5, 0.8, 0.85), 6) },
 ];
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
@@ -85,9 +90,9 @@ export class Vegetation {
     this.falling = [];
     this.grid = new Map();    // prostorový hash 0.5 m (XZ)
     const r = (this.rand = rng(42));
-    const tex = leafTexture();
+    const { map: tex, normalMap } = leafTexture();
     const leafMat = addSway(new THREE.MeshStandardMaterial({
-      map: tex, side: THREE.DoubleSide, roughness: 0.62, metalness: 0,
+      map: tex, normalMap,side: THREE.DoubleSide, roughness: 0.62, metalness: 0,
       emissive: 0x1c2a08, emissiveMap: tex,   // náhrada prosvítání proti slunci
     }), 'transformed.y', 0.045, true);
     const bark = barkTextures();
@@ -129,7 +134,7 @@ export class Vegetation {
       scene.add(mesh);
       return { mesh, n, next: 0, slots: new Array(n).fill(null) };
     };
-    const plain = new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.7, emissive: 0x1c2a08, emissiveMap: tex });
+    const plain = new THREE.MeshStandardMaterial({ map: tex, normalMap,side: THREE.DoubleSide, roughness: 0.7, emissive: 0x1c2a08, emissiveMap: tex });
     this.fallPools = [0, 1, 2].map((k) => pool(geos[k], plain, 160));
     this.fallPools.push(pool(stemGeo, new THREE.MeshStandardMaterial({ ...bark, color: 0xd8e890 }), 48));
     const chip = new THREE.BufferGeometry();

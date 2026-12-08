@@ -1,6 +1,13 @@
 # Deník cyklů
 Tokeny a časy jsou v `STATS.md`.
 
+## C10 – tvar a povrch listů (2026-12-09)
+- **Cíl:** listy nemají být hladké hranaté plochy: oblý obrys se špičkou, zvlněný okraj, reliéf žilnatiny (kolo 14).
+- **Šlo:** nový obrys a zvlnění v `src/vegetation.js`, normálová mapa listu v `src/textures.js`; 60 FPS, bez chyb, výstup na vrchol funguje.
+- **Nešlo:** na přehledu je rozdíl jen mírný, v mačetou dosažitelné blízkosti je obrys dál lomený.
+- **Zásek:** silný reliéf dělal z listů „zebru“ a 10 segmentů přidalo třetinu trojúhelníků; zeslabeno a sníženo na 8 (+12 %).
+- **Dál:** pochodně u svatyně, třetí bariéra, spolehlivost testu sekání.
+
 ## C9 – hloubka popředí (2026-12-09)
 - **Cíl:** popředí nemá být jednolitě zelené: tmavší spodek porostu, světlejší vršky, víc odstínů listů (kolo 13).
 - **Šlo:** stín podle výšky v shaderu a paleta listů; 60 FPS, bez chyb, výstup na vrchol funguje.

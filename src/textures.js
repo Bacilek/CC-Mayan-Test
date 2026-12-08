@@ -127,21 +127,15 @@ export function barkTextures(size = 256) {
 
 // Odstíny + žilnatina listu; u = napříč, v = od řapíku ke špičce
 export function leafTexture(size = 256) {
-  const c = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const u = x / size, v = y / size;
+  return bake(size, (u, v) => {
     const mid = 1 - smooth(0.006, 0.03, Math.abs(u - 0.5));
-    const s = Math.abs(((v - Math.abs(u - 0.5) * 0.7) * 11) % 1);
-    const side = (1 - smooth(0.02, 0.12, Math.min(s, 1 - s))) * 0.6;
+    const s = Math.abs(((v - Math.abs(u - 0.5) * 0.7 + 1) * 9) % 1);
+    const d = Math.min(s, 1 - s); // 0 na postranní žíle, 0.5 uprostřed pole
+    const side = (1 - smooth(0.02, 0.12, d)) * 0.35;
     const n = fbm(u, v, 8, 5);
-    const l = 150 + (n - 0.5) * 150 + Math.max(mid, side) * 75;
-    c.set([l * 0.95, Math.min(255, l * 1.05), l * 0.8, 255], (y * size + x) * 4);
-  }
-  const t = new THREE.DataTexture(c, size, size);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.magFilter = THREE.LinearFilter;
-  t.generateMipmaps = true;
-  t.needsUpdate = true;
-  return t;
+    const l = 150 + (n - 0.5) * 150 + Math.max(mid, side) * 60;
+    // reliéf: vypouklá pole mezi žilami, rýhy v žilách
+    const height = smooth(0, 0.5, d) * 0.8 - mid * 1.5 + n * 0.8;
+    return [l * 0.95, Math.min(255, l * 1.05), l * 0.8, height, 0.6];
+  }, 1.5);
 }
