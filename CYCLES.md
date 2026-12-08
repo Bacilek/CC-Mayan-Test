@@ -1,6 +1,13 @@
 # Deník cyklů
 Tokeny a časy jsou v `STATS.md`.
 
+## C12 – vnitřek svatyně (2026-12-09)
+- **Cíl:** ve vchodech svatyně nemá být plochá tmavá deska nad holou zdí: kamenný překlad, ustupující klenba, na zadní stěně reliéf s oltářem a světlem (kolo 16).
+- **Šlo:** vše v `src/temple.js`; vchody ukazují klenbu, masku, oltář a dvě pochodně; 60 FPS, bez chyb, výstup na vrchol funguje (zastaví se o oltář).
+- **Nešlo:** interiér je pořád skoro stejně světlý jako průčelí.
+- **Zásek:** reliéf v první verzi splýval se zdí, pomohl tmavý podklad.
+- **Dál:** ruka (nehty, předloktí), třetí bariéra („tyčky“), listy.
+
 ## C11 – pochodně nepřepalují kámen (2026-12-09)
 - **Cíl:** u svatyně a na pilířích má být vidět textura kamene, ne bílá skvrna; držáky pochodní u svatyně nemají viset ve vzduchu (kolo 15).
 - **Šlo:** na kameni u svatyně jsou vidět spáry i mech, držáky vycházejí ze stěny; 60 FPS, bez chyb, výstup na vrchol funguje.

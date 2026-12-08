@@ -160,7 +160,37 @@ export function buildTemple(scene, stone, colliders) {
   wall(W, T, 0, cz - D / 2);
   for (const s of [-1, 1]) wall(T, D, s * (W / 2 - T / 2), cz);
   for (const x of [-2.95, -1.18, 1.18, 2.95]) wall(x > -2 && x < 2 ? 0.7 : 0.5, T, x, cz + D / 2);
-  box(W - 0.3, 0.5, D, 0, TOP + H - 0.55, cz, dark);                       // strop uvnitř
+  box(W, 0.35, T + 0.06, 0, TOP + 2.37, cz + D / 2);                       // překlad nad vchody
+  box(W - 0.3, 0.1, D - 0.1, 0, TOP + H - 0.22, cz, dark);                 // strop uvnitř
+  // mayská klenba: řady kamenů ustupují od stěn ke středu
+  const zb = cz - D / 2 + T / 2;                                           // líc zadní stěny
+  for (let k = 0; k < 3; k++) {
+    const y = TOP + 2.03 + k * 0.17, d = 0.24 * (k + 1);
+    box(W - 2 * T, 0.165, d, 0, y, zb + d / 2, dark);
+    if (k) box(W - 2 * T, 0.165, d, 0, y, cz + D / 2 - T / 2 - d / 2, dark);
+  }
+  // zadní stěna: stéla s maskou nad oltářem, po stranách menší desky
+  const rel = (x, y, w, h, deep) => box(w, h, deep, x, TOP + y, zb + deep / 2, carved);
+  const plate = (x, y, w, h) => box(w, h, 0.05, x, TOP + y, zb + 0.025, dark);   // tmavý podklad, ať reliéf vystoupí
+  plate(0, 1.3, 1.0, 1.3);
+  for (const s of [-1, 1]) {
+    rel(s * 0.52, 1.3, 0.09, 1.36, 0.13);
+    rel(s * 0.2, 1.42, 0.24, 0.15, 0.11); rel(s * 0.2, 1.42, 0.09, 0.07, 0.16);   // oči
+    rel(s * 0.39, 1.27, 0.11, 0.34, 0.1); rel(s * 0.39, 1.27, 0.15, 0.13, 0.13);  // ušní cívky
+    rel(s * 0.12, 1.0, 0.06, 0.1, 0.13);                                          // zuby
+    // boční desky v osách krajních vchodů
+    plate(s * 2.1, 1.25, 0.8, 1.2);
+    for (let i = 0; i < 4; i++) for (const c of [-0.18, 0.18]) {
+      rel(s * 2.1 + c, 0.85 + i * 0.27, 0.27, 0.2, 0.08 + r() * 0.04);            // glyfy
+    }
+  }
+  rel(0, 1.97, 1.2, 0.09, 0.15);
+  for (let i = -3; i <= 3; i++) rel(i * 0.13, 1.8 - Math.abs(i) * 0.015, 0.09, 0.22 - Math.abs(i) * 0.03, 0.1);   // čelenka
+  rel(0, 1.59, 0.74, 0.08, 0.13); rel(0, 1.27, 0.12, 0.3, 0.17);                  // obočí, nos
+  rel(0, 1.07, 0.46, 0.07, 0.14); rel(0, 0.9, 0.46, 0.07, 0.14);                  // ústa
+  box(1.3, 0.14, 0.55, 0, TOP + 0.55, zb + 0.34, carved);                         // oltářní deska
+  box(1.0, 0.48, 0.4, 0, TOP + 0.24, zb + 0.28);
+  colliders.push({ x: 0, z: zb + 0.34, hw: 0.65, hd: 0.28, y: TOP });
   box(W + 0.1, 0.35, D + 0.5, 0, TOP + H, cz);                             // překlad
   box(W + 0.7, 0.18, D + 1.1, 0, TOP + H + 0.26, cz);                      // římsa
   for (let i = 0; i < 4; i++) box(W + 0.2 - i * 0.45, 0.3, D + 0.6 - i * 0.4, 0, TOP + H + 0.5 + i * 0.3, cz);   // sedlová střecha
@@ -180,7 +210,8 @@ export function buildTemple(scene, stone, colliders) {
   const mesh = new THREE.Mesh(mergeGeometries(parts), stone);
   mesh.castShadow = mesh.receiveShadow = true;
   scene.add(mesh);
-  const inner = new THREE.Mesh(mergeGeometries(dark), new THREE.MeshStandardMaterial({ color: 0x171310, roughness: 1 }));
+  const inner = new THREE.Mesh(mergeGeometries(dark), stone.clone());
+  inner.material.color.multiplyScalar(0.3);
   scene.add(inner);
 
   // tesaný kámen: stejná textura ve větším měřítku, aby spáry nepřebily tvar reliéfu
@@ -201,6 +232,9 @@ export function buildTemple(scene, stone, colliders) {
     const front = new THREE.Vector3(s * 1.18, TOP + 1.75, cz + D / 2 + 0.39);
     front.out = new THREE.Vector3(0, 0, 1);       // stěna je za pochodní, ne vedle
     torches.push(front);
+    const inside = new THREE.Vector3(s * 0.76, TOP + 1.45, zb + 0.17);   // po stranách stély
+    inside.out = front.out;
+    torches.push(inside);
   }
 
   // místa pro porost na ochozech (nikdy na schodišti)

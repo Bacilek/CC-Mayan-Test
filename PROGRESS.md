@@ -20,6 +20,7 @@ interní rozlišení 80 %. FPS je omezené vsync na 60, rezerva výkonu proto ne
 | 13 | Popředí jednolitě zelené, bez hloubky | porost u země tmavší, vršky světlejší, čtyři odstíny listů (`FOLIAGE` v configu); prosvítání v barvě listu | 60; při sekání 59,8, nejhorší snímek 33 ms | 68–201 | 279–718 tis. |
 | 14 | Listy jako hladké hranaté plochy | oblý obrys se špičkou, zvlněný okraj, normálová mapa žilnatiny; první běh byl pruhovaný, žíly zeslabeny | 60; při sekání 59,9, nejhorší snímek 18 ms | 68–201 | 298–802 tis. |
 | 15 | Pochodně přepalují kámen, držáky u svatyně visí ve vzduchu | světlo odsazené 0,45 m od stěny; pochodně mají směr od stěny (`out`) | 60; při sekání 59,9, nejhorší snímek 18 ms | 68–201 | 298–802 tis. |
+| 16 | Ve svatyni plochá tmavá deska nad holou zdí | překlad nad vchody, ustupující klenba, stéla s maskou, boční desky, oltář s kolizí a dvě pochodně uvnitř | 60; při sekání 59,9, nejhorší snímek 18 ms | 72–205 | 299–803 tis. |
 
 Commit po každém kole jsem u kol 1–5 **nedodržel**, jsou v jednom společném. Od dalšího kola commit po každém.
 
@@ -27,10 +28,10 @@ Kola 1–5 se měřila v okně 1920×1080, od kola 6 v rozměrech notebooku (153
 
 ## Známé slabiny
 - Ruka je souvislá, ale bez nehtů a vrásek; předloktí je hladký válec.
-- Vnitřek svatyně je plochá tmavá deska nad holou zdí.
+- Vnitřek svatyně je na interiér příliš světlý (rozptýlené světlo nezná stěny); reliéf stély je z hranatých kvádrů.
 - Popředí má víc hloubky, ale odstíny jsou ve večerním světle jen mírně rozlišitelné.
 - Test sekání v `tools/shots.mjs` má velký rozptyl dosažené vzdálenosti mezi běhy; občas běh spadne na 1 FPS a je nutné ho opakovat.
-- Reliéfy chrámu jsou z hranatých kvádrů s roztaženou texturou; svatyně a hrany schodiště zůstaly hladké.
+- Reliéfy chrámu jsou z hranatých kvádrů s roztaženou texturou; hrany schodiště a vnějšek svatyně zůstaly hladké.
 - Třetí bariéra působí jako řada tyček.
 - Listy zblízka mají pořád rovné úseky obrysu a pravidelnou žilnatinu; stromy prozradí zkřížené karty.
 - Mlha je analytická výšková se statickými chomáči, bez světelných paprsků.
