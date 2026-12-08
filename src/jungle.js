@@ -3,6 +3,7 @@ import { rng } from './textures.js';
 import { addSway } from './vegetation.js';
 import { WORLD } from './config.js';
 import { SUN_DIR } from './fog.js';
+import { crookedTrunk, hash } from './wood.js';
 
 // Vzdálená a okrajová džungle: chomáče listí z karet s průhledností.
 // Každý chomáč stojí na zemi, sedí na kmeni nebo na ochozu – nic nevisí ve vzduchu.
@@ -184,9 +185,9 @@ export function buildJungle(scene, trunkMat, colliders, ledges) {
     }
   }
 
-  const trunkGeo = new THREE.CylinderGeometry(0.55, 1, 1, 7, 1).translate(0, 0.5, 0);
+  const trunkGeo = crookedTrunk(0.55, 5, 4, 1.3);
   const tm = new THREE.InstancedMesh(trunkGeo, trunkMat, trunks.length);
-  trunks.forEach((t, i) => tm.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), q.identity(), new THREE.Vector3(t.w, t.h, t.w))));
+  trunks.forEach((t, i) => tm.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, hash(t.x, t.z) * Math.PI * 2), new THREE.Vector3(t.w, t.h, t.w))));
   tm.computeBoundingSphere();
   scene.add(tm);
 

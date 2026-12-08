@@ -4,6 +4,7 @@ import { GFX } from './config.js';
 import { SUN_DIR } from './fog.js';
 import { buildTemple, STAIR_BOTTOM_Z } from './temple.js';
 import { buildJungle } from './jungle.js';
+import { crookedTrunk, hash } from './wood.js';
 
 const FOG = new THREE.Color(0x3d3322);
 
@@ -129,14 +130,31 @@ export function buildEnvironment(scene) {
   buildJungle(scene, trunkMat, colliders, temple.ledges);
 
   // silné větve přes bariéry, ze kterých visí liány
+  const trunkGeo = crookedTrunk(0.53, 9, 24, 0.55, 0.12);
   const branches = [1.2, -2.0, -10.5].map((z, i) => {
-    const curve = new THREE.CatmullRomCurve3([[-6.4, 3.35, z], [-2.5, 2.95 + i * 0.05, z], [2, 3.1, z], [6.4, 3.4, z]].map((p) => new THREE.Vector3(...p)));
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.09, 7), trunkMat);
+    // zkroucená větev: nepravidelné body a tloušťka; do hloubky jen málo, visí z ní liány
+    const points = [-6.4, -4.4, -2.5, -0.6, 1.2, 3.1, 4.7, 6.4].map((x, k) => {
+      const end = k === 0 || k === 7;
+      return new THREE.Vector3(x, end ? 3.35 : 3.08 + (hash(x, z) - 0.5) * 0.55, end ? z : z + (hash(z, x) - 0.5) * 0.14);
+    });
+    const curve = new THREE.CatmullRomCurve3(points);
+    const geo = new THREE.TubeGeometry(curve, 56, 0.09, 7);
+    const p = geo.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3();
+    for (let k = 0; k < p.count; k++) {
+      const u = Math.floor(k / 8) / 56; // 7 + 1 vrcholů na prstenec
+      curve.getPointAt(u, c);
+      v.fromBufferAttribute(p, k).sub(c).multiplyScalar(1.25 - 0.55 * u + 0.22 * Math.sin(u * 47 + i * 2)).add(c);
+      p.setXYZ(k, v.x, v.y, v.z);
+    }
+    geo.computeVertexNormals();
+    const tube = new THREE.Mesh(geo, trunkMat);
     tube.castShadow = tube.receiveShadow = true;
     scene.add(tube);
     for (const x of [-6.4, 6.4]) {
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.32, 8, 9), trunkMat);
-      t.position.set(x, 4, z);
+      const t = new THREE.Mesh(trunkGeo, trunkMat);
+      t.position.set(x, 0, z);
+      t.scale.set(0.32, 8, 0.32);
+      t.rotation.y = hash(x, z) * Math.PI * 2;
       t.castShadow = true;
       scene.add(t);
       colliders.push({ x, z, r: 0.35 });

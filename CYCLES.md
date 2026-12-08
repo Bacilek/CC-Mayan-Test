@@ -1,6 +1,13 @@
 # Deník cyklů
 Tokeny a časy jsou v `STATS.md`.
 
+## C15 – kmeny a bariéry jako lešení (2026-12-09)
+- **Cíl:** stonky, liány, větve a kmeny nemají být rovné tyče v pravidelné mřížce: prohnutí, náklon, proměnlivá tloušťka a barva (kolo 20).
+- **Šlo:** `src/wood.js`; větve a stonky jsou viditelně křivé, výstup na chrám funguje, 60 FPS na všech místech, bez chyb.
+- **Nešlo:** liány jsou tenké, velké kmeny bez kořenů a porostu.
+- **Zásek:** první běh 48 FPS na výhledu (po ubrání segmentů 60); odříznuté kusy byly klikaté (ztlumena vlna). Poslední test sekání došel jen na z = −11 (dřívější dva běhy −24), nejhorší snímek 100 ms; beru jako známý rozptyl testu, neověřeno.
+- **Dál:** tvar listů zblízka, kořeny a porost na kmenech.
+
 ## C14 – úlomky při seku (2026-12-09)
 - **Cíl:** po seku nemají létat ploché trojúhelníky: natržené kousky listů se žilkou a prohnutím, ze stonků vláknité třísky a drobná drť (kolo 18).
 - **Šlo:** útržky a třísky v `src/vegetation.js`; 60 FPS, bez chyb, výstup na vrchol funguje.

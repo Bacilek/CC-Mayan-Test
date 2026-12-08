@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { rng, leafTexture, barkTextures } from './textures.js';
 import { CHOP, FOLIAGE } from './config.js';
+import { crookedTrunk, bendAt, hash } from './wood.js';
+
+const STEM_BEND = 4.5; // prohnutí stonku v násobcích jeho tloušťky
 
 export const windUniform = { value: 0 };
 const UP = new THREE.Vector3(0, 1, 0);
@@ -115,7 +118,7 @@ export class Vegetation {
     }), 'transformed.y', 0.045, true);
     const bark = barkTextures();
     const stemMat = addSway(new THREE.MeshStandardMaterial({ ...bark, color: 0xd8e890, emissive: 0x141c06 }), '0.25', 0.02, true);
-    const stemGeo = new THREE.CylinderGeometry(0.75, 1, 1, 6, 1).translate(0, 0.5, 0);
+    const stemGeo = crookedTrunk(0.65, 5, 5, STEM_BEND, 0.12);
 
     const specs = [[], [], [], []]; // 3 druhy listů + stonky
     this.layout(specs, r);
@@ -195,11 +198,17 @@ export class Vegetation {
     const d = to.clone().sub(from);
     const len = d.length();
     const q = new THREE.Quaternion().setFromUnitVectors(UP, d.normalize());
+    // každý stonek natočit kolem vlastní osy, ať se neohýbají všechny stejným směrem
+    q.multiply(new THREE.Quaternion().setFromAxisAngle(UP, hash(from.x, from.z) * Math.PI * 2));
     const scale = new THREE.Vector3(thick, len, thick);
     const n = Math.max(3, Math.ceil(len / 0.15));
+    // odchylka prohnutého stonku od přímky v poměrné výšce t
+    const offset = (t) => bendAt(t, new THREE.Vector3()).multiplyScalar(STEM_BEND * thick).applyQuaternion(q);
+    // odstín od svěže zelené po dřevitě hnědou
+    const tone = this.rand(), woody = hash(from.z, from.x);
     const item = { matrix: new THREE.Matrix4().compose(from, q, scale), quat: q, pos: from.clone(), scale, decor,
-      color: new THREE.Color().setScalar(0.8 + this.rand() * 0.4), children: [], radius: thick, weight: 1.5,
-      points: Array.from({ length: n }, (_, i) => from.clone().lerp(to, (i + 0.5) / n)) };
+      color: new THREE.Color(1, 1 - 0.38 * woody, 1 - 0.2 * woody).multiplyScalar(0.55 + tone * 0.55), children: [], radius: thick, weight: 1.5,
+      offset, points: Array.from({ length: n }, (_, i) => from.clone().lerp(to, (i + 0.5) / n).add(offset((i + 0.5) / n))) };
     item.hanging = from.y > 0.5;   // liána drží nahoře, spodek visí
     item.top = to.clone();
     item.length = len;
@@ -211,13 +220,13 @@ export class Vegetation {
   // Rostlina: stonek s listy po výšce. Listy nad řezem stonku spadnou s ním.
   plant(specs, x, z, height, kind, decor = false) {
     const r = this.rand;
-    const top = new THREE.Vector3(x + (r() - 0.5) * 0.35, height, z + (r() - 0.5) * 0.35);
+    const top = new THREE.Vector3(x + (r() - 0.5) * 0.8, height, z + (r() - 0.5) * 0.8);
     const base = new THREE.Vector3(x, 0, z);
     const stem = this.addStem(specs, base, top, 0.012 + r() * 0.012, decor);
     const count = Math.floor(9 + height * 11);
     for (let i = 0; i < count; i++) {
       const t = 0.12 + 0.88 * (i / count) + r() * 0.03;
-      const p = base.clone().lerp(top, Math.min(1, t));
+      const p = base.clone().lerp(top, Math.min(1, t)).add(stem.offset(Math.min(1, t)));
       const a = i * 2.4 + r();
       const dir = new THREE.Vector3(Math.cos(a), -0.25 + r() * 1.0, Math.sin(a)).normalize();
       const len = kind === 1 ? 0.4 + r() * 0.35 : kind === 0 ? 0.24 + r() * 0.2 : 0.15 + r() * 0.13;
