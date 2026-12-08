@@ -1,0 +1,6 @@
+# reference images and local screenshots of the PC (never publish)
+ref/
+/*.png
+
+node_modules/
+dist/
