@@ -27,6 +27,10 @@ Commit po každém kole jsem u kol 1–5 **nedodržel**, jsou v jednom společn�
 Kola 1–5 se měřila v okně 1920×1080, od kola 6 v rozměrech notebooku (1536×790, 125 %).
 
 ## Známé slabiny
+Přednost podle zadání: vizuál a pocit ze sekání.
+- (dohled po kole 16) Z vrcholu chrámu jsou stromy zase holé tyče s trsy; proti ref/temple.png chybí souvislý koberec korun a pásy mlhy.
+- (dohled) Úlomky při seku jsou zřetelné ploché trojúhelníky.
+- (dohled) Kmeny a bariéry působí pravidelně, jako lešení; vodorovné větve jsou rovné tyče.
 - Ruka je souvislá, ale bez nehtů a vrásek; předloktí je hladký válec.
 - Vnitřek svatyně je na interiér příliš světlý (rozptýlené světlo nezná stěny); reliéf stély je z hranatých kvádrů.
 - Popředí má víc hloubky, ale odstíny jsou ve večerním světle jen mírně rozlišitelné.
