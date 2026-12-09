@@ -46,15 +46,20 @@ export function addSway(material, weight, amp = 0.045, depth = false) {
 }
 
 // List podél +Y (délka 1), prohnutý a zlomený podél střední žíly
-function leafGeometry(widthAt, segs = 8) {
+function leafGeometry(widthAt, segs = 11) {
   const pos = [], uv = [], idx = [];
   for (let i = 0; i <= segs; i++) {
-    const t = i / segs, w = widthAt(t) * 0.5;
+    // řezy zhuštěné u řapíku a špičky, kde se obrys láme nejvíc
+    const u = i / segs, t = u + ((1 - Math.cos(Math.PI * u)) / 2 - u) * 0.6;
+    const w = widthAt(t) * 0.5;
     const bend = -0.28 * t * t;
+    // střední žíla mírně do oblouku, ať obrys nemá dlouhé rovné úseky
+    const sway = 0.035 * Math.sin(Math.PI * 1.5 * t) * t;
     for (const s of [-1, 0, 1]) {
       // zvlněný okraj; každá strana v jiné fázi, ať list není souměrný
-      const ripple = s ? Math.sin(t * 11 + s * 1.3) * w * 0.16 : 0;
-      pos.push(s * w, t, bend + Math.abs(s) * w * 0.35 + ripple);
+      // (nízká frekvence: vyšší se na řezech mění v cikcak)
+      const ripple = s ? Math.sin(t * 7 + s * 1.3) * w * 0.11 : 0;
+      pos.push(s * w + sway, t, bend + Math.abs(s) * w * 0.35 + ripple);
       uv.push(0.5 + s * 0.5 * Math.min(1, widthAt(t) * 2.5), t);
     }
   }
@@ -95,9 +100,9 @@ const KINDS = [
   // široký list (monstera / filodendron)
   { width: 0.62, geo: () => leafGeometry(outline(0.62, 0.68, 0.9)) },
   // dlouhý úzký list (palma / kapradina)
-  { width: 0.17, geo: () => leafGeometry(outline(0.17, 0.8, 1.1)) },
+  { width: 0.17, geo: () => leafGeometry(outline(0.17, 0.8, 1.1), 9) },
   // oválný malý list (keř / liána)
-  { width: 0.5, geo: () => leafGeometry(outline(0.5, 0.8, 0.85), 6) },
+  { width: 0.5, geo: () => leafGeometry(outline(0.5, 0.8, 0.85), 7) },
 ];
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3();

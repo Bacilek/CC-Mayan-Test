@@ -1,6 +1,13 @@
 # Deník cyklů
 Tokeny a časy jsou v `STATS.md`.
 
+## C16 – tvar listů zblízka (2026-12-09)
+- **Cíl:** listy v záběru seku nemají být lomené plochy s trojúhelníkovou špičkou: hladší obrys a zvlnění, bez ztráty 60 FPS (kolo 21).
+- **Šlo:** méně zlomů na okraji, 60 FPS, bez chyb, výstup na chrám funguje.
+- **Nešlo:** zlepšení je jen mírné, široké listy dál končí rovným klínem.
+- **Zásek:** 12 řezů přidalo 35 % trojúhelníků; staženo na 7–11 (+16 %).
+- **Dál:** obrys špičky širokých listů, les kolem hratelné plochy z vrcholu.
+
 ## C15 – kmeny a bariéry jako lešení (2026-12-09)
 - **Cíl:** stonky, liány, větve a kmeny nemají být rovné tyče v pravidelné mřížce: prohnutí, náklon, proměnlivá tloušťka a barva (kolo 20).
 - **Šlo:** `src/wood.js`; větve a stonky jsou viditelně křivé, výstup na chrám funguje, 60 FPS na všech místech, bez chyb.

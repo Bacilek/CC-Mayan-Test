@@ -25,6 +25,7 @@ interní rozlišení 80 %. FPS je omezené vsync na 60, rezerva výkonu proto ne
 | 18 | Úlomky při seku jako ploché trojúhelníky | zubaté prohnuté útržky listů různé velikosti, ze stonků třísky a cáry; první běh měl třísky jako bílé jehly, ztmaveny | 60; při sekání 59,9, nejhorší snímek 18 ms | 73–206 | 322–826 tis. |
 | 19 | Pruhované listy („zebra“) v záběru seku | méně postranních žil, nepravidelné a k okraji slábnoucí, mělký reliéf; první běh měl místo pruhů „mramor“, ztlumen šum (`textures.js`) | 60; při sekání 59,9, nejhorší snímek 18 ms | 73–206 | 322–826 tis. |
 | 20 | Stonky, větve a kmeny jako lešení | prohnuté stonky a liány s větším náklonem a odstíny do hněda, zkroucené větve proměnlivé tloušťky, křivé kmeny (`wood.js`); první běh měl výhled na 48 FPS, ubráno segmentů | 60; při sekání 59,6, nejhorší snímek 100 ms (v předchozím běhu 17 ms) | 77–206 | 342–856 tis. |
+| 21 | Listy zblízka jako lomené plochy | 7–11 řezů místo 6–8, zhuštěné u řapíku a špičky, pomalejší zvlnění okraje (dřív cikcak), mírný oblouk střední žíly; první běh s 12 řezy měl 1155 tis. trojúhelníků, ubráno. Zlepšení je mírné | 60; při sekání 59,9, nejhorší snímek 17 ms | 77–206 | 379–991 tis. |
 
 Commit po každém kole jsem u kol 1–5 **nedodržel**, jsou v jednom společném. Od dalšího kola commit po každém.
 
@@ -33,7 +34,7 @@ Kola 1–5 se měřila v okně 1920×1080, od kola 6 v rozměrech notebooku (153
 ## Známé slabiny
 Přednost podle zadání: vizuál a pocit ze sekání.
 - Z vrcholu chrámu: les v dálce je souvislejší, ale kolem hratelné plochy jsou dál vidět rovné kmeny a holá hlína; koruny mají ploché spodky ve stejné výšce, pásy mlhy jsou slabší než v ref/temple.png.
-- Listy zblízka v záběru seku vypadají jako ploché lomené plochy (trojúhelníkové špičky, viditelné hrany segmentů).
+- Listy zblízka mají po kole 21 méně zlomů, ale široké listy dál končí rovným klínem a působí ploše. Další řezy už stojí hodně trojúhelníků; zkusit jiný obrys (zaoblená ramena špičky) nebo příčné prohnutí.
 - Úlomky při seku jsou drobné a na snímku málo čitelné; v pohybu neověřeno.
 - Bariéry už nejsou lešení, ale liány jsou tenké nitě a velké kmeny po stranách mají jednotnou kůru bez kořenů a porostu. Pahýl po seku se prohne trochu jinak, než sedí jeho listy (pár cm).
 - Ruka je souvislá, ale bez nehtů a vrásek; předloktí je hladký válec.
